@@ -15,6 +15,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { Square } from 'lucide-react'
+import { getDueFocusReminderIndex } from '@/lib/nurture/focusReminders'
 
 /** 番茄钟覆盖层Props */
 interface PomodoroOverlayProps {
@@ -26,6 +27,10 @@ interface PomodoroOverlayProps {
   onStop: () => void
   /** 完成回调 */
   onComplete: () => void
+  /** 专注提醒间隔（分钟），0 表示关闭 */
+  reminderIntervalMinutes?: number
+  /** 到达提醒节点时回调 */
+  onReminder?: (elapsedMinutes: number) => void
 }
 
 /**
@@ -33,14 +38,28 @@ interface PomodoroOverlayProps {
  *
  * 在宠物上方显示番茄钟进度，完成时触发庆祝动画和完成回调。
  */
-export function PomodoroOverlay({ duration, startedAt, onStop, onComplete }: PomodoroOverlayProps) {
+export function PomodoroOverlay({
+  duration,
+  startedAt,
+  onStop,
+  onComplete,
+  reminderIntervalMinutes = 0,
+  onReminder,
+}: PomodoroOverlayProps) {
   const [now, setNow] = useState(() => Date.now())
   const [celebrating, setCelebrating] = useState(() => startedAt + duration * 1000 <= Date.now())
   const onCompleteRef = useRef(onComplete)
+  const onReminderRef = useRef(onReminder)
+  const lastReminderIndexRef = useRef(0)
 
   useEffect(() => {
     onCompleteRef.current = onComplete
+    onReminderRef.current = onReminder
   })
+
+  useEffect(() => {
+    lastReminderIndexRef.current = 0
+  }, [startedAt, duration])
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -57,6 +76,13 @@ export function PomodoroOverlay({ duration, startedAt, onStop, onComplete }: Pom
   const elapsed = Math.max(0, (now - startedAt) / 1000)
   const remaining = Math.max(0, duration - elapsed)
   const progress = duration > 0 ? Math.min(1, elapsed / duration) : 0
+
+  useEffect(() => {
+    const dueIndex = getDueFocusReminderIndex(elapsed, duration, reminderIntervalMinutes, lastReminderIndexRef.current)
+    if (dueIndex === null) return
+    lastReminderIndexRef.current = dueIndex
+    onReminderRef.current?.(dueIndex * reminderIntervalMinutes)
+  }, [duration, elapsed, reminderIntervalMinutes])
 
   // 庆祝状态触发完成回调（celebrating 为单向锁存，定时器只挂载一次）
   useEffect(() => {

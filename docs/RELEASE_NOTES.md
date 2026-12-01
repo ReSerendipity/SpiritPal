@@ -1,5 +1,36 @@
 # SpiritPal 发布与更新流程（Release Notes）
 
+## 2026-11-28 发布说明（待发版）
+
+### 用户可见变更
+
+- 专注模式不再只是宠物坐下：开始番茄钟或托盘切换专注后，会抑制空闲/饥饿自动气泡与主动发言；结束专注后自动恢复。
+- 桌面动作菜单与移动端「专注」页新增提醒节奏：关闭、每 5、10、15 分钟。桌面同时显示气泡，系统通知遵循设置中的总开关。
+- 番茄钟支持 15/25/45/60 分钟，完成奖励与统计按实际时长结算。
+
+### 安全变更
+
+- 修复 `.petmod` 安装时模组 ID 可越界拼路径并在覆盖模式下删除目录的问题；非法 ID 在创建或删除动作前拒绝。
+
+### 本次验证
+
+- `pnpm exec vitest run --maxWorkers=2 --reporter=dot`：264 文件通过，3247 用例通过、11 跳过。
+- `cargo test --lib`：358 项通过；`cargo clippy --lib -- -D warnings` 通过。
+- `pnpm build`、`node scripts/obfuscate-and-sri.mjs`、`pnpm verify:sri`：通过，35 个前端产物与 SRI 清单一致。
+- `pnpm lint`：0 error，保留与开工基线相同的 15 条既有 warning。
+- Playwright Web E2E 未执行：本机缺少 `chromium_headless_shell-1243`；Qoder 内置 Browser 面板未显示，真实指针交互验收未完成。
+
+### 跨平台打包验证清单
+
+| 平台 | 构建命令 | 必验项 |
+|---|---|---|
+| Windows x64 | `pnpm tauri build --bundles nsis` | NSIS 安装/卸载、WebView2 引导、托盘开始/停止专注、通知授权与拒绝、重启后提醒节奏保留、`.sig` 与 `SHA256SUMS.txt` |
+| Linux x64 | `pnpm tauri build --bundles appimage,deb` | WebKit2GTK 4.1 依赖、AppImage/deb 安装、托盘与通知、后台节流后倒计时、更新包验签 |
+| macOS | `pnpm tauri build --bundles dmg` | NSPanel 不抢焦点、跨 Space、通知权限、DMG 安装；当前未签名/未公证，不能视为可正式分发 |
+| Android | `scripts/build-android-release.bat` | arm64 APK、通知权限、切 Tab 不丢计时、后台恢复、SRI 与 JNI keeps 守卫；不下载模型权重时跳过端侧模型用例 |
+
+> 本轮只在 Windows 本机完成前端生产构建、Rust 单测和静态门禁；未生成或上传任何安装包，未 push。
+
 ## 更新机制原理（无需自建服务器）
 
 Tauri 的自动更新使用 **GitHub Releases 作为静态托管**：

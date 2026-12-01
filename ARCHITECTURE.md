@@ -1,31 +1,29 @@
 # 架构 — SpiritPal
 
 > 治理定位：`delivery=release`、`lifecycle=active`（`governance/desired-state.json`）。
-> 本文按 2026-11-03 的实际目录结构生成；数据流与边界须由维护者在实现变更时同步复核。
+> 本文按 2026-11-29 的实际目录结构生成；数据流与边界须由维护者在实现变更时同步复核。
 
 ## 1. 定位
-
-**[中文](#中文) · [English](#english)**
 
 ## 2. 组件与依赖方向
 
 ```text
-应用层：src/ (606)、src-tauri/ (493)
+应用层：src/ (634)、src-tauri/ (495)
 工具层：scripts/ (54)
 资产层：public/ (7)
 测试层：perf/ (22)、tests/ (12)
-支撑层：docs/ (79)、.github/ (25)
+支撑层：docs/ (80)、.github/ (25)
 其他层：.githooks/ (13)、demo/ (3)、.ci/ (1)、character-packs/ (1)
-根级层：根级文件 (33)
+根级层：根级文件 (36)
 ```
 
 | 组件 | 目录 | 文件数 | 代表文件 |
 |---|---|---|---|
-| `src` | `src/` | 606 | `src/App.tsx`, `src/components/AchievementPanel.tsx`, `src/components/AgreementGate.tsx` |
-| `src-tauri` | `src-tauri/` | 493 | `src-tauri/.cargo/audit.toml`, `src-tauri/.cargo/config.toml`, `src-tauri/.gitignore` |
-| `docs` | `docs/` | 79 | `docs/CHARACTER_ATTRIBUTIONS.md`, `docs/CHARACTER_PERMISSION_REQUEST_DRAFTS.md`, `docs/CHARACTER_PERMISSION_REQUEST_DRAFTS_doro.md` |
+| `src` | `src/` | 634 | `src/App.tsx`, `src/components/AchievementPanel.tsx`, `src/components/AgreementGate.tsx` |
+| `src-tauri` | `src-tauri/` | 495 | `src-tauri/.cargo/audit.toml`, `src-tauri/.cargo/config.toml`, `src-tauri/.gitignore` |
+| `docs` | `docs/` | 80 | `docs/CHARACTER_ATTRIBUTIONS.md`, `docs/CHARACTER_PERMISSION_REQUEST_DRAFTS.md`, `docs/CHARACTER_PERMISSION_REQUEST_DRAFTS_doro.md` |
 | `scripts` | `scripts/` | 54 | `scripts/__tests__/check-atlas-layout.test.mjs`, `scripts/__tests__/community-pet-maps.test.mjs`, `scripts/__tests__/lint-capabilities.test.mjs` |
-| 根级文件 | `/` | 33 | `.editorconfig`, `.env.example`, `.gitattributes` |
+| 根级文件 | `/` | 36 | `.editorconfig`, `.env.example`, `.gitattributes` |
 | `perf` | `perf/` | 22 | `perf/_helpers.mjs`, `perf/baseline-trend.mjs`, `perf/benchmark-report.mjs` |
 | `.githooks` | `.githooks/` | 13 | `.githooks/README.md`, `.githooks/commit-msg`, `.githooks/install.sh` |
 | `tests` | `tests/` | 12 | `tests/e2e/README.md`, `tests/e2e/accessibility.spec.ts`, `tests/e2e/app-loading.spec.ts` |

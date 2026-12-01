@@ -97,7 +97,7 @@ export function usePetTimers(options: UsePetTimersOptions): UsePetTimersReturn {
     const scheduleIdleBubble = () => {
       const d = 20000 + Math.random() * 20000
       idleBubbleTimerId = window.setTimeout(() => {
-        if (!draggingRef.current && !menuRef.current) {
+        if (!draggingRef.current && !menuRef.current && !getSilentModeManager().isSilent()) {
           const currentState = petStateRef?.current ?? 'idle'
           if (currentState === 'idle') showBubble(pickBubble('idle'))
         }
@@ -111,6 +111,7 @@ export function usePetTimers(options: UsePetTimersOptions): UsePetTimersReturn {
     }, 100)
 
     const hungerBubbleCheckRef = window.setInterval(() => {
+      if (getSilentModeManager().isSilent()) return
       const cur = usePetStore.getState().getCurrentStats()
       bubbleMgr.checkHungerBubbles(cur)
     }, 60000)

@@ -574,6 +574,8 @@ export interface AppSettings {
   startMinimized: boolean
   /** 是否启用通知 */
   notifications: boolean
+  /** 专注提醒间隔（分钟）：0=关闭，5/10/15=定时提醒 */
+  focusReminderIntervalMinutes: number
   /** 界面语言 */
   language: 'zh' | 'en' | 'ja' | 'ko' | 'zh-TW'
   /** 宠物界面形态：窗口 / 桌面漫游 */

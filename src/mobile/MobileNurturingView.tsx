@@ -30,12 +30,18 @@ import { useTranslation } from 'react-i18next'
 import { getCharacter } from '@/lib/data/characters'
 import type { BadgeTier } from '@/lib/data/types'
 import { getAchievementManager } from '@/lib/nurture/achievementSystem'
+import { FOCUS_REMINDER_INTERVALS, getDueFocusReminderIndex, sendFocusReminder } from '@/lib/nurture/focusReminders'
 import { POMODORO_DURATIONS, getPomodoroManager, type PomodoroSnapshot } from '@/lib/nurture/pomodoroManager'
+import { disableFocusMode, enableFocusMode } from '@/lib/system/focusMode'
 import { formatRelativeTime } from '@/lib/system/i18n'
 import { MobileAchievementView } from '@/mobile/MobileAchievementView'
 import { MobileInventoryView } from '@/mobile/MobileInventoryView'
 import { MobileShopView } from '@/mobile/MobileShopView'
 import { usePetStore, POMODORO_EXP_GAIN } from '@/stores/petStore'
+import { useSettingsStore } from '@/stores/settingsStore'
+
+const selectFocusReminderInterval = (s: ReturnType<typeof useSettingsStore.getState>) => s.focusReminderIntervalMinutes
+const selectUpdateSettings = (s: ReturnType<typeof useSettingsStore.getState>) => s.updateSettings
 
 /** 子 Tab 类型 */
 type SubTab = 'stats' | 'shop' | 'inventory' | 'achievement' | 'focus'
@@ -91,6 +97,9 @@ export function MobileNurturingView() {
   const [focusMinutes, setFocusMinutes] = useState<number>(DEFAULT_FOCUS_MINUTES)
   const [stopHint, setStopHint] = useState(false)
   const stopHintTimerRef = useRef<number | null>(null)
+  const lastReminderIndexRef = useRef(0)
+  const focusReminderIntervalMinutes = useSettingsStore(selectFocusReminderInterval)
+  const updateSettings = useSettingsStore(selectUpdateSettings)
 
   useEffect(
     () => () => {
@@ -115,6 +124,24 @@ export function MobileNurturingView() {
     return unsub
   }, [])
 
+  useEffect(() => {
+    if (pomodoro.phase !== 'running') return
+    const dueIndex = getDueFocusReminderIndex(
+      pomodoro.elapsedSec,
+      pomodoro.durationSec,
+      focusReminderIntervalMinutes,
+      lastReminderIndexRef.current,
+    )
+    if (dueIndex === null) return
+    lastReminderIndexRef.current = dueIndex
+    const minutes = dueIndex * focusReminderIntervalMinutes
+    void sendFocusReminder(t('pomodoro.title'), t('pomodoro.reminderNotification', { minutes }))
+  }, [focusReminderIntervalMinutes, pomodoro.durationSec, pomodoro.elapsedSec, pomodoro.phase, t])
+
+  useEffect(() => {
+    if (pomodoro.phase === 'done') void disableFocusMode()
+  }, [pomodoro.phase])
+
   const badge = getBadge(stats.level)
   const badgeMeta = BADGE_META[badge]
   const expNeed = stats.level * 100
@@ -137,7 +164,9 @@ export function MobileNurturingView() {
   /** 开始 / 再来一轮 */
   const handleStartFocus = () => {
     setStopHint(false)
+    lastReminderIndexRef.current = 0
     getPomodoroManager().start(focusMinutes)
+    void enableFocusMode()
   }
   /** 暂停 */
   const handlePauseFocus = () => getPomodoroManager().pause()
@@ -146,12 +175,16 @@ export function MobileNurturingView() {
   /** 提前结束（不发放奖励），提示 2.5s 后自动消失 */
   const handleStopFocus = () => {
     getPomodoroManager().stop()
+    void disableFocusMode()
     setStopHint(true)
     if (stopHintTimerRef.current !== null) clearTimeout(stopHintTimerRef.current)
     stopHintTimerRef.current = window.setTimeout(() => setStopHint(false), STOP_HINT_MS)
   }
   /** 关闭完成反馈 */
-  const handleDismissFocus = () => getPomodoroManager().reset()
+  const handleDismissFocus = () => {
+    getPomodoroManager().reset()
+    void disableFocusMode()
+  }
 
   // 属性条配置
   const statBars = [
@@ -351,6 +384,24 @@ export function MobileNurturingView() {
                       }`}
                     >
                       {d}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mb-1 text-xs text-ink-muted">{t('pomodoro.reminderTitle')}</div>
+                <div className="mb-3 grid grid-cols-4 gap-1">
+                  {FOCUS_REMINDER_INTERVALS.map((minutes) => (
+                    <button
+                      key={minutes}
+                      onClick={() => updateSettings({ focusReminderIntervalMinutes: minutes })}
+                      data-testid={`focus-reminder-${minutes}`}
+                      className={`rounded-md py-1.5 text-[10px] tabular-nums transition-colors ${
+                        focusReminderIntervalMinutes === minutes
+                          ? 'bg-tangerine text-white'
+                          : 'bg-cream-deep text-ink hover:bg-blush-soft'
+                      }`}
+                    >
+                      {minutes === 0 ? t('pomodoro.reminderOff') : t('pomodoro.reminderEvery', { minutes })}
                     </button>
                   ))}
                 </div>

@@ -8,7 +8,7 @@
 
 ## 🚀 使用方法
 `ash
-cd C:\Users\Doro\SpiritPal
+# 在 SpiritPal 仓库根目录执行
 python scripts/perf_monitor.py
 `
 

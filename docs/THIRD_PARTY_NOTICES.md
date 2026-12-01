@@ -17,7 +17,7 @@ Live2D Cubism Core 为专有软件、**不随包分发**（见 [COMPLIANCE_CHECK
 | Vite | MIT | 构建工具 |
 | i18next / react-i18next | MIT | 国际化 |
 | zustand | MIT | 状态管理 |
-| axios / fetch 生态 | MIT | HTTP |
+| fetch（Web 标准） | — | HTTP |
 | Vitest / Playwright | MIT / Apache-2.0 | 测试 |
 
 ## Rust / Tauri 主要依赖

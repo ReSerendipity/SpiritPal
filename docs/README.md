@@ -62,6 +62,7 @@
 | 文档 | 说明 |
 |---|---|
 | [execution/RELEASE_VERIFICATION.md](execution/RELEASE_VERIFICATION.md) | 发布验收清单（P1-1） |
+| [execution/SPIRITPAL_REVIEW_2026-11-28.md](execution/SPIRITPAL_REVIEW_2026-11-28.md) | 2026-11-28 代码/安全审查、专注模式增强与构建链报告 |
 | [execution/BACKUP_RESTORE_DRILL_2026-11-06.md](execution/BACKUP_RESTORE_DRILL_2026-11-06.md) | 本地数据备份/恢复实测记录（2026-11-06，O4 P0） |
 | [execution/ROLLBACK_DRILL_2026-10-31.md](execution/ROLLBACK_DRILL_2026-10-31.md) | 回滚演练记录（2026-10-31） |
 | [execution/android-device-test-20261001.md](execution/android-device-test-20261001.md) | Android 真机全量测试报告 |
@@ -104,4 +105,4 @@
 
 ## 本地上下文指引
 
-`AGENTS.md`、`local/agents/**`（GOTCHAS / QUALITY_CONTRACT / ADR-0005 等）为**本地文档，未随仓库发布**；其快照机制见 [.githooks/README.md](../.githooks/README.md)。引用本地层文档时必须标注「本地文档，未随仓库发布」。
+`AGENTS.md` 为**本地文档，未随仓库发布**；`local/agents/` 中仅 `GOTCHAS.md` 与 `REVISION_LOG.md` 已纳入版本控制，其余为本地文档、不随仓库发布。其快照机制见 [.githooks/README.md](../.githooks/README.md)。引用未跟踪的本地层文档时必须标注「本地文档，未随仓库发布」。

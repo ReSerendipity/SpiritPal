@@ -1,7 +1,7 @@
 name: Release
 
 # ## 两档触发（2026-10-29，v0.2.3 发版复盘）
-# 1. **push tags v\*（完整发布链）**：构建三平台产物 → draft → 资产校验 → SHA256SUMS → updates.json 生成校验 → 转公开 → 开 updates.json 同步 PR。
+# 1. **push tags v\*（完整发布链）**：构建两平台（Windows/Linux）产物 → draft → 资产校验 → SHA256SUMS → updates.json 生成校验 → 转公开 → 开 updates.json 同步 PR。
 # 2. **workflow_dispatch（收尾档 tail-only）**：以 `--ref main -f tag=<已存在的 tag>` 派发，**跳过两个构建 job**，只跑
 #    `publish-updates`——用于完整链跑到「构建/上传」都成功、仅收尾步骤失败的场景（v0.2.3 实测：
 #    ruleset `governance-baseline` 要求 main 必须走 PR 且 bot 不在 bypass 名单，直推 updates.json 被 GH013 拒）。
@@ -62,7 +62,7 @@ jobs:
           cache: 'pnpm'
 
       # 发布触发闸：本仓在用的协议检查点标签（v29-p1-1 … v29-p1-12 / v29-wb-start）与本 workflow 的
-      # `on.push.tags: 'v*'` 共用同一命名空间，过去任何一枚检查点标签进入远端标签区就会跑完整三平台
+      # `on.push.tags: 'v*'` 共用同一命名空间，过去任何一枚检查点标签进入远端标签区就会跑完整两平台
       # 发布，并按 package.json 的 version 创建/公开一个与实际发版无关的 release。
       # 仓内已有同口径校验 .github/workflows/verify-release-version.yml，但它是独立 workflow，
       # 跨 workflow 无法 needs 阻断 release（只能并行变红），故发布链自身必须在任何创建动作前判一次。
@@ -292,7 +292,7 @@ jobs:
           echo "✓ 签名文件校验通过"
 
       # §10.1 完整性要求：Release 资产须附 SHA256SUMS.txt（2026-10-20 修复 PR 补链，
-      # 与 §10.6 已收敛 4 仓同口径）。此时 tauri-action 已把三平台产物全部上传进 draft Release，
+      # 与 §10.6 已收敛 4 仓同口径）。此时 tauri-action 已把两平台产物全部上传进 draft Release，
       # 从 Release 下载全部资产生成校验清单并挂回，供下载侧核对防传输损坏。
       - name: Generate SHA256SUMS.txt and attach to release
         env:

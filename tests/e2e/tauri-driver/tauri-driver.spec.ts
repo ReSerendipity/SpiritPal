@@ -7,16 +7,16 @@
 //   Playwright 的 browserType.launch() 无法连接 tauri-driver。
 //
 // 本地运行前置条件：
-//   1. 构建 Tauri 应用：pnpm tauri build
+//   1. 构建 Tauri 应用：pnpm tauri build --debug --no-bundle
 //   2. 安装 tauri-driver：cargo install tauri-driver
 //   3. 安装 webdriverio：pnpm add -D webdriverio
 //   4. 启动 tauri-driver：tauri-driver（默认监听 127.0.0.1:4444）
 //   5. 运行测试：
-//        TAURI_DRIVER_ENABLED=1 SPIRITPAL_EXE=./src-tauri/target/release/SpiritPal \
+//        TAURI_DRIVER_ENABLED=1 SPIRITPAL_EXE=./src-tauri/target/debug/spiritpal-app.exe \
 //        pnpm exec playwright test --config=playwright.tauri.config.ts
 //
-// CI 中不运行（需要桌面环境 + WebView2 + 完整构建产物），通过环境变量
-// TAURI_DRIVER_ENABLED 控制跳过，避免「虚假覆盖」。
+// 普通 CI 门禁不运行（需要桌面环境 + WebView2 + 完整构建产物）；
+// workflow_dispatch 的 tauri-driver-smoke job 会以 TAURI_DRIVER_ENABLED=1 运行。
 
 import { test, expect } from '@playwright/test'
 import { remote, type RemoteOptions } from 'webdriverio'

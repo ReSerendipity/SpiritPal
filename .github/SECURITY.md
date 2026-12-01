@@ -110,7 +110,7 @@
 
 1. **Rust 签名表**（`src-tauri/src/magic_check.rs`）：`MAGIC_SIGNATURES` 共 **19 个扩展名、21 条签名**（`.tif` / `.tiff` 各含 `II*\x00` 与 `MM\x00*` 双魔数），覆盖图片 8（png / jpg / jpeg / gif / bmp / webp / tif / tiff）、音频 5（wav / mp3 / flac / ogg / m4a）、视频 4（mp4 / mov / webm / mkv）、压缩包 2（zip / petmod）。`validate_magic` 读取文件头 12 字节（`HEADER_READ_SIZE`）与声明扩展名比对；扩展名与内容不匹配、未知扩展名、空内容均拒绝（fail-closed）。
 2. **Tauri 命令**（`src-tauri/src/lib.rs`）：`validate_upload_magic(contents, file_ext) -> Result<bool, String>`，已注册进 `generate_handler!`（桌面与移动端两处）；不 panic，任何异常归为校验失败并记日志。
-3. **前端接线**（`src/lib/system/uploadMagic.ts`）：`SUPPORTED_MAGIC_EXTENSIONS` 与 Rust 签名表对齐（19 个扩展名），读取文件头 12 字节后 invoke Rust 命令；已接入 **4 处**：`CommunityPanel.tsx:687`（社区面板）、`GifToSpriteTool.tsx:206`（GIF 转精灵）、`SettingsWindow.tsx:341`（设置-模组/素材导入）、`SpriteSheetPanel.tsx:70`（精灵表）。未知扩展名（如 .json / .svg）跳过校验以免误伤合法流程；非 Tauri 环境跳过不阻断（Rust 端命令本身 fail-closed）。
+3. **前端接线**（`src/lib/system/uploadMagic.ts`）：`SUPPORTED_MAGIC_EXTENSIONS` 与 Rust 签名表对齐（19 个扩展名），读取文件头 12 字节后 invoke Rust 命令；当前实际接入 **3 处**：`GifToSpriteTool.tsx`（GIF 转精灵）、`settings/SettingsAppearanceTab.tsx`（外观背景图）、`SpriteSheetPanel.tsx`（精灵表）。未知扩展名（如 .json / .svg）跳过校验以免误伤合法流程；非 Tauri 环境跳过不阻断（Rust 端命令本身 fail-closed）。
 4. **petmod 安装校验**（`src-tauri/src/petmod.rs`）：`import_petmod` 流程中读取文件后先 `validate_magic(".petmod")` 校验 zip 魔数 → SHA-256 → `validate_target_dir` 三层路径校验 → 解压（`enclosed_name` 防 zip slip）→ 结构验证（pet_conf.json 必须存在）。
 5. `detect_file_kind`（按字节自动识别媒体类别）为聊天上传自动识别的预留 API，**尚未暴露为 Tauri 命令**。
 
@@ -119,7 +119,7 @@
 | 攻击向量 | 风险等级 | 缓解措施 | 状态 |
 |---------|---------|---------|------|
 | 恶意 petmod 文件注入 | 高 | 魔数校验（zip 签名）+ SHA-256 + zip slip 防护 + 目标目录三层校验 + 结构验证 | ✅ 已缓解 |
-| 伪装媒体文件上传 | 高 | Rust 19 扩展名魔数签名表 + `validate_upload_magic` 命令 + 前端 4 处接线 | ✅ 已缓解 |
+| 伪装媒体文件上传 | 高 | Rust 19 扩展名魔数签名表 + `validate_upload_magic` 命令 + 前端 3 处接线 | ✅ 已缓解 |
 | 本地文件读取（LFI） | 高 | fs 权限无 scope → 默认全拒；模组/文件目标路径由 Rust 侧 `validate_target_dir` 校验 | ✅ 已缓解 |
 | 命令注入 | 中 | 三个 capability 均无 shell 权限 | ✅ 已缓解 |
 
@@ -127,4 +127,4 @@
 
 - 3 个 Capability 文件按最小权限拆分：**43 / 13 / 41 项**，全部为 allow 型。
 - 无任何 deny-* 条目、无 scope；Tauri v2 无 scope 语义下 fs 权限默认全拒。
-- 新增魔数校验纵深防御：Rust 19 扩展名签名表 + `validate_upload_magic` 命令 + 前端 uploadMagic.ts 4 处接线 + petmod 导入校验。
+- 新增魔数校验纵深防御：Rust 19 扩展名签名表 + `validate_upload_magic` 命令 + 前端 uploadMagic.ts 3 处接线 + petmod 导入校验。

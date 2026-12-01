@@ -65,6 +65,7 @@ import { getModManager } from '@/lib/data/modManager'
 import type { InventoryItem } from '@/lib/data/types'
 import { getVisualPerceptionManager } from '@/lib/memory/visualPerception'
 import { getAchievementManager } from '@/lib/nurture/achievementSystem'
+import { sendFocusReminder } from '@/lib/nurture/focusReminders'
 // P2-4：宠物共同经历记忆
 import { getPetExperienceManager } from '@/lib/nurture/petExperience'
 import { switchPetForm } from '@/lib/nurture/petForm'
@@ -73,6 +74,8 @@ import { getHiddenStateManager } from '@/lib/render/hiddenStateManager'
 import { renderPetTrayIcon } from '@/lib/render/trayIconRenderer'
 import { trackPetInteraction, trackTomatoComplete, trackImageSwitch } from '@/lib/system/analytics'
 import { safeGetWindow } from '@/lib/system/appWindows'
+import { disableFocusMode, enableFocusMode } from '@/lib/system/focusMode'
+import { t } from '@/lib/system/i18n'
 import {
   SPRITE_W,
   SPRITE_H,
@@ -149,6 +152,7 @@ const selectShowWindowBorder = (s: ReturnType<typeof useSettingsStore.getState>)
 const selectStatusCardMode = (s: ReturnType<typeof useSettingsStore.getState>) => s.statusCardMode
 const selectEdgeSnapEnabled = (s: ReturnType<typeof useSettingsStore.getState>) => s.edgeSnapEnabled
 const selectPetForm = (s: ReturnType<typeof useSettingsStore.getState>) => s.petForm
+const selectFocusReminderInterval = (s: ReturnType<typeof useSettingsStore.getState>) => s.focusReminderIntervalMinutes
 
 /**
  * 宠物主窗口
@@ -208,6 +212,7 @@ export default function PetWindow() {
   const statusCardMode: StatusCardMode = (statusCardModeRaw as string) === 'top-right' ? 'right' : statusCardModeRaw
   // 漫游形态（主窗口全屏化）：窗口锁全屏不 resize，拖拽移动宠物本身，禁用边缘吸附/背景拖拽/缩放手柄
   const petForm = useSettingsStore(selectPetForm)
+  const focusReminderIntervalMinutes = useSettingsStore(selectFocusReminderInterval)
   const isRoam = petForm === 'roam'
   // 订阅角色列表版本号：社区/shimeji 角色异步加载完成后，「切换角色」菜单需重渲染
   useSettingsStore((s) => s.characterListVersion)
@@ -1241,8 +1246,14 @@ export default function PetWindow() {
 
   function handleStartPomodoro(minutes: number) {
     setPomodoro({ duration: minutes * 60, startedAt: Date.now() })
-    setBubble(`开始专注 ${minutes} 分钟！加油～`)
+    void enableFocusMode()
+    setBubble(t('pomodoro.started', { minutes }))
   }
+
+  const handleFocusReminder = useCallback((minutes: number) => {
+    setBubble(t('pomodoro.reminderBubble', { minutes }))
+    void sendFocusReminder(t('pomodoro.title'), t('pomodoro.reminderNotification', { minutes }))
+  }, [])
 
   function handleScreenshot() {
     const ssMgr = getScreenshotManager()
@@ -1288,13 +1299,15 @@ export default function PetWindow() {
   }
 
   const handlePomodoroComplete = useCallback(() => {
-    completePomodoro(25)
-    getAchievementManager().recordPomodoro(25)
-    trackTomatoComplete(25)
+    const minutes = Math.max(1, Math.round((pomodoro?.duration ?? 25 * 60) / 60))
+    completePomodoro(minutes)
+    getAchievementManager().recordPomodoro(minutes)
+    trackTomatoComplete(minutes)
     setBubble(pickBubble('pomodoroDone'))
     setPomodoro(null)
+    void disableFocusMode()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pickBubble 是组件内每次渲染新建的函数，加入依赖会导致回调每次渲染重建，行为不变且避免不必要的子组件重渲染
-  }, [completePomodoro])
+  }, [completePomodoro, disableFocusMode, pomodoro])
 
   // P1-5：PetBubble memo 化 —— onClose 需引用稳定，否则内联箭头会击穿 memo
   const handleBubbleClose = useCallback(() => setBubble(null), [])
@@ -1570,6 +1583,8 @@ export default function PetWindow() {
             onBathe={() => handleBathe()}
             onDialogue={() => handleDialogue()}
             onStartPomodoro={(m) => handleStartPomodoro(m)}
+            focusReminderIntervalMinutes={focusReminderIntervalMinutes}
+            onSetFocusReminderInterval={(minutes) => updateSettings({ focusReminderIntervalMinutes: minutes })}
             onScreenshot={() => handleScreenshot()}
             onLook={() => void handleLook()}
             onSilence={() => void handleSilence()}
@@ -1613,9 +1628,12 @@ export default function PetWindow() {
           <PomodoroOverlay
             duration={pomodoro.duration}
             startedAt={pomodoro.startedAt}
+            reminderIntervalMinutes={focusReminderIntervalMinutes}
+            onReminder={handleFocusReminder}
             onStop={() => {
               setPomodoro(null)
-              setBubble('已停止番茄钟')
+              setBubble(t('pomodoro.stopped'))
+              void disableFocusMode()
             }}
             onComplete={handlePomodoroComplete}
           />
