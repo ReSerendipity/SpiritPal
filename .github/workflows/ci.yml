@@ -624,7 +624,7 @@ jobs:
           ls -l "../binaries/spiritpal-mcp-${triple}${ext}"
 
       - name: Build Tauri app
-        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0 (SHA pin 2026-11-06)
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v0 (SHA pin 2026-11-06)
         # createUpdaterArtifacts=true + tauri.conf.json 已登记 updater.pubkey：
         # 缺私钥时 tauri 直接失败（ubuntu 实测 `A public key has been found, but no private key`）。
         # secret 名与 release.yml:113-114 一致；只引用，不读值、不打印。
