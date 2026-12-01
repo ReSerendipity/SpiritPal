@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (SHA pin 2026-11-06)
 
       - name: Install pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4 (SHA pin 2026-11-06)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4 (SHA pin 2026-11-06)
         # 版本由 package.json 的 packageManager 驱动（同 ci.yml:36-38）；
         # 显式 version 输入会与之冲突并被 action 拒绝。
 
