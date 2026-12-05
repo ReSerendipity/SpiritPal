@@ -67,8 +67,6 @@
   public <init>(...);
   void setWebView(com.spiritpal.desktop_pet.RustWebView);
   java.lang.Class getAppClass(...);
-  int getId();
-  java.lang.String getVersion();
   int startActivity(...);
 }
 
