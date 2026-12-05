@@ -33,8 +33,13 @@ ROOT = _repo_root()
 EXEMPT_MARKER = b"DEV-ONLY"  # 头部标注 DEV-ONLY 的运维脚本豁免（已知例外）
 
 # 本机绝对路径模式（Windows 与 POSIX；排除测试/示例常见占位符）
-# 占位符：me/doro/admin/user/username/YourName/u/ttsuser（测试断言、示例文案、容器内用户）
-_PLACEHOLDER = r"(?:me\b|doro\b|admin\b|user\b|username\b|yourname\b|u\b|ttsuser\b)"
+# 明确占位符：demo/user/<user>/%USERPROFILE% 等（测试断言、示例文案、容器内用户）
+# doro 是真实用户名，不再作为占位符；占位符后必须是路径分隔符或行尾，
+# 避免把 demoUser 这类真实用户名误判为占位符。
+_PLACEHOLDER = (
+    r"(?:<[^<>\\/\r\n]+>|%[^%\\/\r\n]+%|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|"
+    r"(?i:me|admin|user(?:name)?|yourname|u|ttsuser|demo))(?=$|[\\/])"
+)
 PATTERNS = [
     re.compile(rf"C:\\Users\\(?!{_PLACEHOLDER})[A-Za-z]"),            # 字面 C:\Users\...
     re.compile(rf"C:\\\\Users\\\\(?!{_PLACEHOLDER})[A-Za-z]"),        # Python 转义 C:\\Users\\...
@@ -46,7 +51,6 @@ PATTERNS = [
 # 已知豁免文件（相对路径子串；内容允许含本机路径或占位符，人工复核过）
 ALLOWLIST = [
     "scripts/check_spec_refs.py",   # 家族 auditor wrapper：docstring 说明仓外依赖
-    "src-tauri/src/crypto.rs",      # #[cfg(test)] 测试断言用占位路径（C:\Users\Doro\Downloads\cool_mod.petmod）
     "scripts/release_gate.ps1",     # 防泄漏断言自身（必然含被检查的模式）
     "scripts/installer/killttsmultimodel.ps1",  # 注释说明开发路径
     "dockerfile",                   # 容器内路径（/app /home/<user>）合法

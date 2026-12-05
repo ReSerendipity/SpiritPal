@@ -4,6 +4,8 @@
   "version": "0.3.0",
   "type": "module",
   "scripts": {
+    "clean": "pwsh -NoProfile -File ../scripts/clean-build-artifacts.ps1 -Root . -Categories C,D,E,F -Mode Move",
+    "pretauri:build": "pwsh -NoProfile -File ../scripts/clean-build-artifacts.ps1 -Root . -Categories C -Mode Recycle",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
