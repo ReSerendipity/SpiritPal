@@ -68,6 +68,12 @@
   void setWebView(com.spiritpal.desktop_pet.RustWebView);
   java.lang.Class getAppClass(...);
   int startActivity(...);
+  # 2026-12-14 补：wry-0.57.1/src/android/mod.rs 仍以 JNI 名调 getId "()I" 与
+  # getVersion "()Ljava/lang/String;"（Kotlin 侧由 WryActivity.kt 的 var id / val version 生成）；
+  # 两者 Java/Kotlin 侧无调用者，R8 会当 unused 删除 → 真机 NoSuchMethodError。
+  # 本仓 scripts/check_android_proguard_keeps.py 的 REQUIRED 表早已收录，此处此前漏配。
+  int getId();
+  java.lang.String getVersion();
 }
 
 -keep class com.spiritpal.desktop_pet.Ipc {
