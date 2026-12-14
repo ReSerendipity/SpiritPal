@@ -18,22 +18,23 @@ dependency-vuln-scan job 每次 push / PR 都会运行，但三个审计步骤�
 ------------------------------------
 npm_critical=0 / npm_high=0：历史高点（gh-pages 经 pixi-live2d-display 引入、
 protobufjs）已由上游修复，2026-09-20 按棘轮约定回写收紧到实测值 0。
-cargo_vulns=4（2026-10-17 由 7 收紧；沿革 1 → 7（#132 接受）→ 4（zip 升级））：
-  Cargo.lock 约 700 个 package 中 4 个命中，分两类：
-
-  (a) RUSTSEC-2026-0235 / rkyv 0.7.46 ×1 —— 与 1 时代同一项，**度量口径差异**
-      而非已评估风险：它不进构建图、不会被编译
-      （cargo tree --workspace --target all -e normal,build,dev 出现 0 次；
-      tauri-plugin-log → byte-unit 5.2.5 → rust_decimal 1.42.1 链路未启用
-      rust_decimal 的 rkyv feature）。Cargo.lock 记录可选依赖而 cargo-audit
-      逐行扫 lockfile，于是报出一个不在构建图中的 crate。
-
-  (b) RUSTSEC-2026-0367/0368/0369 / zip 4.6.1 ×3 —— tauri-plugin-updater 2.11.0
-      的传递依赖。补丁线 >=9.0.0，但 updater 稳定版仍钉 zip 4.x，[patch] 强钉 9
-      会违反其约束直接编译失败；本仓无法单方面修复，只能等上游跟进。
-      **直接依赖 zip 已于 2026-10-17 从 0.6.6 升到 9.0.4**（同类三条通告的直接
-      依赖部分已消除，7→4 中的 -3 即来自此）；重评条件：tauri-plugin-updater
-      发布不依赖 zip 4.x 的新版，或本仓弃用 updater 插件。
+cargo_vulns=0（2026-12-14 由 4 收紧；沿革 1 → 7（#132 接受）→ 4（zip 升级）→ 0）。
+  2026-12-07 schedule 实测 11 条，**不是同一批旧债变多**，而是 2026-10-17 之后新出的
+  通告命中了锁内既有版本；逐条按最小版本升级修掉（只动 Cargo.lock，不动 Cargo.toml 约束）：
+    - cookie 0.18.1 → 0.18.3            RUSTSEC-2026-0594（fork 后私有 cookie nonce 重用）
+    - serde_json 1.0.150 → 1.0.157      RUSTSEC-2026-0649 / 0650 / 0659
+    - url 2.5.8 → 2.5.9（连带 form_urlencoded 1.2.2 → 1.2.3）RUSTSEC-2026-0592
+    - zip 9.0.4 → 9.0.5                 RUSTSEC-2026-0548
+    - tauri-plugin-updater 2.13.3 → 2.14.1：上游改用 zip 9，锁内 zip 4.6.1 及其 6 条
+      通告（RUSTSEC-2026-0367 / 0368 / 0369 / 0429 / 0545 / 0548）整块移出依赖图。
+      ⚠️ 本节此前「tauri-plugin-updater 稳定版仍钉 zip 4.x、本仓无法单方面修复」的判断
+      已随 2.14.1 失效；重评条件（等待上游 / 弃用 updater 插件）不再适用。
+  升级后 `cargo audit`（rustsec DB 2026-12-11）实测 vulnerabilities=0，且
+  `cargo check --workspace --all-targets` 通过。warnings 口径不变（unmaintained 5 /
+  unsound 3 / yanked 2；cargo-audit 把这三类放进 warnings 而非 vulnerabilities，
+  不计入 cargo_vulns）。
+  基线取 0 即「升级后的真实读数」，不是放宽阈值：0 是本指标的下界，此后任何一条
+  新通告都会让门禁变红。
 
 基线入库后，**新增**任何高危漏洞都会让 CI 变红。
 
