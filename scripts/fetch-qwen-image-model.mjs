@@ -311,18 +311,12 @@ async function downloadOne(host, repo, revision, relPath, dest, expectSize) {
     // startAt=0（全文）→ 'w' 截断重写；startAt>0 → 'r+' 按绝对位置覆写/续写。
     // ⚠️ 刻意不用 `createWriteStream({ flags: 'a' })`：Windows 上 Node 会取文件「当前大小」
     //    作为 append 位置并做 >2GiB 校验（`ERR_FS_FILE_TOO_LARGE`），GB 级权重必挂。
-    let fh
-    try {
-      fh = await open(dest, startAt === 0 ? 'w' : 'r+')
-    } catch (e) {
-      // 本地文件不在（r+ 需已存在）：说明断点已丢，退化为全文重下
-      if (startAt > 0) {
-        startAt = 0
-        fh = await open(dest, 'w')
-      } else {
-        throw e
-      }
-    }
+    // ⚠️ 只 open 一次，不再「先试 r+ 失败再回退 open('w')」：两次 open 之间夹着
+    //    「文件还在不在」的检查，是典型的 check-then-use TOCTOU（CodeQL
+    //    js/file-system-race #243 正是这样命中的）。startAt>0 只可能在本地已有
+    //    断点（上面 stat 到 have>0）时出现；若文件恰在 stat 之后消失，r+ 会抛
+    //    ENOENT，由外层 MAX_ATTEMPTS 重试循环兜底（下一轮 have=0 → 'w' 全文重下）。
+    const fh = await open(dest, startAt === 0 ? 'w' : 'r+')
     try {
       let parts = []
       let pending = 0

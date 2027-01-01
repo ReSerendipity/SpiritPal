@@ -27,7 +27,7 @@ import type { CSSProperties } from 'react'
 import { getCharacter } from '@/lib/data/characters'
 import { ATLAS, ANIMATION_ROWS, type PetState } from '@/lib/data/types'
 import { detectVideoChromaKeyNeed, drawChromaKeyFrame } from '@/lib/render/chromaKey'
-import { cssUrl } from '@/lib/render/cssUrl'
+import { assetUrl, cssUrl } from '@/lib/render/cssUrl'
 import { swallowedCatch } from '@/lib/system/swallowedCatch'
 
 /** 精灵渲染器Props */
@@ -416,7 +416,7 @@ export function SpriteRenderer({ characterId, state, size = 1, className, style,
   if (character.spriteType === 'svg') {
     return (
       <img
-        src={character.spriteAsset}
+        src={assetUrl(character.spriteAsset)}
         alt={character.displayName}
         data-testid="live2d-container"
         className={className}
