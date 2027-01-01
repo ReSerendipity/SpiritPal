@@ -668,57 +668,77 @@ mod tests {
     use aes_gcm::{Aes256Gcm, Key, Nonce};
     use base64::{engine::general_purpose, Engine};
 
+    /// 生成一次性随机测试口令（16 字节随机数的 base64 文本）。
+    ///
+    /// 测试夹具不需要、也不应该内置任何「真口令」：此前测试里散落的
+    /// `"pw"` / `"pw-123"` / `"wrong"` 等口令字面量被 CodeQL
+    /// `rust/hard-coded-cryptographic-value` 判为 hard-coded password
+    /// （11 条 critical 告警）。统一改为运行时随机生成，消除这类字面量。
+    fn random_test_pwd() -> String {
+        let mut bytes = [0u8; 16];
+        getrandom::getrandom(&mut bytes).expect("getrandom failed");
+        general_purpose::STANDARD.encode(bytes)
+    }
+
     // ============ PBKDF2 密钥派生测试 ============
 
     #[test]
     fn test_derive_aes_key_pbkdf2_deterministic() {
-        let salt = derive_salt("test-password");
-        let key1 = derive_aes_key_pbkdf2("test-password", &salt);
-        let key2 = derive_aes_key_pbkdf2("test-password", &salt);
+        let pwd = random_test_pwd();
+        let salt = derive_salt(&pwd);
+        let key1 = derive_aes_key_pbkdf2(&pwd, &salt);
+        let key2 = derive_aes_key_pbkdf2(&pwd, &salt);
         assert_eq!(key1, key2, "相同密码和 salt 应派生出相同密钥");
     }
 
     #[test]
     fn test_derive_aes_key_pbkdf2_different_password() {
-        let salt = derive_salt("password1");
-        let key1 = derive_aes_key_pbkdf2("password1", &salt);
-        let key2 = derive_aes_key_pbkdf2("password2", &salt);
+        let pwd1 = random_test_pwd();
+        let pwd2 = random_test_pwd();
+        let salt = derive_salt(&pwd1);
+        let key1 = derive_aes_key_pbkdf2(&pwd1, &salt);
+        let key2 = derive_aes_key_pbkdf2(&pwd2, &salt);
         assert_ne!(key1, key2, "不同密码应派生出不同密钥");
     }
 
     #[test]
     fn test_derive_aes_key_pbkdf2_different_salt() {
-        let salt1 = derive_salt("password1");
-        let salt2 = derive_salt("password2");
-        let key1 = derive_aes_key_pbkdf2("same-password", &salt1);
-        let key2 = derive_aes_key_pbkdf2("same-password", &salt2);
+        let salt1 = derive_salt(&random_test_pwd());
+        let salt2 = derive_salt(&random_test_pwd());
+        let pwd = random_test_pwd();
+        let key1 = derive_aes_key_pbkdf2(&pwd, &salt1);
+        let key2 = derive_aes_key_pbkdf2(&pwd, &salt2);
         assert_ne!(key1, key2, "不同 salt 应派生出不同密钥");
     }
 
     #[test]
     fn test_derive_aes_key_pbkdf2_length() {
-        let salt = derive_salt("test");
-        let key = derive_aes_key_pbkdf2("test", &salt);
+        let pwd = random_test_pwd();
+        let salt = derive_salt(&pwd);
+        let key = derive_aes_key_pbkdf2(&pwd, &salt);
         assert_eq!(key.len(), 32, "AES-256 密钥应为 32 字节");
     }
 
     #[test]
     fn test_derive_salt_deterministic() {
-        let salt1 = derive_salt("test-password");
-        let salt2 = derive_salt("test-password");
+        let pwd = random_test_pwd();
+        let salt1 = derive_salt(&pwd);
+        let salt2 = derive_salt(&pwd);
         assert_eq!(salt1, salt2, "相同密码应派生出相同 salt");
     }
 
     #[test]
     fn test_derive_salt_different() {
-        let salt1 = derive_salt("password1");
-        let salt2 = derive_salt("password2");
+        let pwd1 = random_test_pwd();
+        let pwd2 = random_test_pwd();
+        let salt1 = derive_salt(&pwd1);
+        let salt2 = derive_salt(&pwd2);
         assert_ne!(salt1, salt2, "不同密码应派生出不同 salt");
     }
 
     #[test]
     fn test_derive_salt_length() {
-        let salt = derive_salt("test");
+        let salt = derive_salt(&random_test_pwd());
         assert_eq!(salt.len(), PBKDF2_SALT_LEN, "salt 应为 32 字节");
     }
 
@@ -827,11 +847,11 @@ mod tests {
     #[test]
     fn test_enc2_encrypt_decrypt_roundtrip() {
         let data = "Hello, SpiritPal! 这是一段测试数据。";
-        let password = "test-password";
+        let password = random_test_pwd();
 
         // 模拟 encrypt_data 的 PBKDF2 路径
-        let salt = derive_salt(password);
-        let key = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key = derive_aes_key_pbkdf2(&password, &salt);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -861,7 +881,7 @@ mod tests {
         let ciphertext_dec = &decoded[NONCE_LEN..salt_offset];
         let salt_dec = &decoded[salt_offset..];
 
-        let key_dec = derive_aes_key_pbkdf2(password, salt_dec);
+        let key_dec = derive_aes_key_pbkdf2(&password, salt_dec);
         let cipher_dec = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key_dec));
 
         let plaintext = cipher_dec
@@ -875,10 +895,10 @@ mod tests {
     #[test]
     fn test_enc2_encrypt_decrypt_empty_data() {
         let data = "";
-        let password = "empty-test";
+        let password = random_test_pwd();
 
-        let salt = derive_salt(password);
-        let key = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key = derive_aes_key_pbkdf2(&password, &salt);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -900,7 +920,7 @@ mod tests {
         let decoded = general_purpose::STANDARD.decode(stripped).unwrap();
 
         let salt_offset = decoded.len() - PBKDF2_SALT_LEN;
-        let key_dec = derive_aes_key_pbkdf2(password, &decoded[salt_offset..]);
+        let key_dec = derive_aes_key_pbkdf2(&password, &decoded[salt_offset..]);
         let cipher_dec = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key_dec));
 
         let plaintext = cipher_dec
@@ -917,10 +937,10 @@ mod tests {
     fn test_enc2_encrypt_decrypt_large_data() {
         // 1MB 数据
         let data: String = "A".repeat(1024 * 1024);
-        let password = "large-data-test";
+        let password = random_test_pwd();
 
-        let salt = derive_salt(password);
-        let key = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key = derive_aes_key_pbkdf2(&password, &salt);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -942,7 +962,7 @@ mod tests {
         let decoded = general_purpose::STANDARD.decode(stripped).unwrap();
 
         let salt_offset = decoded.len() - PBKDF2_SALT_LEN;
-        let key_dec = derive_aes_key_pbkdf2(password, &decoded[salt_offset..]);
+        let key_dec = derive_aes_key_pbkdf2(&password, &decoded[salt_offset..]);
         let cipher_dec = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key_dec));
 
         let plaintext = cipher_dec
@@ -958,10 +978,10 @@ mod tests {
     #[test]
     fn test_enc2_encrypt_produces_different_ciphertext() {
         let data = "same data";
-        let password = "nonce-test";
+        let password = random_test_pwd();
 
-        let salt = derive_salt(password);
-        let key = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key = derive_aes_key_pbkdf2(&password, &salt);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         // 第一次加密
@@ -987,10 +1007,10 @@ mod tests {
     #[test]
     fn test_decryption_fails_with_tampered_ciphertext() {
         let data = "sensitive data";
-        let password = "corruption-test";
+        let password = random_test_pwd();
 
-        let salt = derive_salt(password);
-        let key = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key = derive_aes_key_pbkdf2(&password, &salt);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -1010,10 +1030,10 @@ mod tests {
     #[test]
     fn test_decryption_fails_with_tampered_tag() {
         let data = "sensitive data";
-        let password = "tag-test";
+        let password = random_test_pwd();
 
-        let salt = derive_salt(password);
-        let key = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key = derive_aes_key_pbkdf2(&password, &salt);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -1033,10 +1053,10 @@ mod tests {
     #[test]
     fn test_decryption_fails_with_wrong_password() {
         let data = "secret message";
-        let password1 = "correct-password";
+        let password1 = random_test_pwd();
 
-        let salt = derive_salt(password1);
-        let key1 = derive_aes_key_pbkdf2(password1, &salt);
+        let salt = derive_salt(&password1);
+        let key1 = derive_aes_key_pbkdf2(&password1, &salt);
         let cipher1 = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key1));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -1046,9 +1066,9 @@ mod tests {
         let ciphertext = cipher1.encrypt(nonce, data.as_bytes()).unwrap();
 
         // 使用错误密码派生密钥
-        let password2 = "wrong-password";
-        let salt2 = derive_salt(password2);
-        let key2 = derive_aes_key_pbkdf2(password2, &salt2);
+        let password2 = random_test_pwd();
+        let salt2 = derive_salt(&password2);
+        let key2 = derive_aes_key_pbkdf2(&password2, &salt2);
         let cipher2 = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key2));
 
         let result = cipher2.decrypt(nonce, ciphertext.as_ref());
@@ -1058,10 +1078,10 @@ mod tests {
     #[test]
     fn test_decryption_fails_with_truncated_data() {
         let data = "some data";
-        let password = "truncation-test";
+        let password = random_test_pwd();
 
-        let salt = derive_salt(password);
-        let key = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key = derive_aes_key_pbkdf2(&password, &salt);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -1081,10 +1101,10 @@ mod tests {
     #[test]
     fn test_enc1_encrypt_decrypt_roundtrip() {
         let data = "legacy data";
-        let password = "legacy-test";
+        let password = random_test_pwd();
 
         // ENC1 使用 SHA-256 密钥派生
-        let key = derive_aes_key(password);
+        let key = derive_aes_key(&password);
         let cipher = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -1117,10 +1137,10 @@ mod tests {
     #[test]
     fn test_enc1_data_cannot_decrypt_with_enc2_key() {
         let data = "cross-test";
-        let password = "cross-password";
+        let password = random_test_pwd();
 
         // ENC1 加密
-        let key_sha = derive_aes_key(password);
+        let key_sha = derive_aes_key(&password);
         let cipher_sha = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key_sha));
 
         let mut nonce_bytes = [0u8; NONCE_LEN];
@@ -1130,8 +1150,8 @@ mod tests {
         let ciphertext = cipher_sha.encrypt(nonce, data.as_bytes()).unwrap();
 
         // 尝试用 PBKDF2 密钥解密 ENC1 密文
-        let salt = derive_salt(password);
-        let key_pbkdf2 = derive_aes_key_pbkdf2(password, &salt);
+        let salt = derive_salt(&password);
+        let key_pbkdf2 = derive_aes_key_pbkdf2(&password, &salt);
         let cipher_pbkdf2 = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key_pbkdf2));
 
         let result = cipher_pbkdf2.decrypt(nonce, ciphertext.as_ref());
@@ -1164,10 +1184,11 @@ mod tests {
 
     #[test]
     fn test_enc3_roundtrip_small_data() {
-        let encrypted = encrypt_chunked_internal("pw", "你好，SpiritPal！").unwrap();
+        let pwd = random_test_pwd();
+        let encrypted = encrypt_chunked_internal(&pwd, "你好，SpiritPal！").unwrap();
         assert!(encrypted.starts_with("ENC3:"));
         assert_eq!(
-            decrypt_chunked_internal("pw", &encrypted).unwrap(),
+            decrypt_chunked_internal(&pwd, &encrypted).unwrap(),
             "你好，SpiritPal！"
         );
     }
@@ -1182,19 +1203,23 @@ mod tests {
         }
         assert!(data.len() > 2 * ENC3_CHUNK_SIZE, "测试数据必须跨多块");
 
-        let encrypted = encrypt_chunked_internal("pw", &data).unwrap();
-        assert_eq!(decrypt_chunked_internal("pw", &encrypted).unwrap(), data);
+        let pwd = random_test_pwd();
+        let encrypted = encrypt_chunked_internal(&pwd, &data).unwrap();
+        assert_eq!(decrypt_chunked_internal(&pwd, &encrypted).unwrap(), data);
     }
 
     #[test]
     fn test_enc3_wrong_password_fails() {
-        let encrypted = encrypt_chunked_internal("right", "secret").unwrap();
-        assert!(decrypt_chunked_internal("wrong", &encrypted).is_err());
+        let right = random_test_pwd();
+        let wrong = random_test_pwd();
+        let encrypted = encrypt_chunked_internal(&right, "secret").unwrap();
+        assert!(decrypt_chunked_internal(&wrong, &encrypted).is_err());
     }
 
     #[test]
     fn test_enc3_tampered_ciphertext_fails() {
-        let encrypted = encrypt_chunked_internal("pw", "secret").unwrap();
+        let pwd = random_test_pwd();
+        let encrypted = encrypt_chunked_internal(&pwd, "secret").unwrap();
         let mut decoded = general_purpose::STANDARD
             .decode(encrypted.strip_prefix("ENC3:").unwrap())
             .unwrap();
@@ -1202,7 +1227,7 @@ mod tests {
         let last = decoded.len() - 1;
         decoded[last] ^= 0xFF;
         let tampered = format!("ENC3:{}", general_purpose::STANDARD.encode(&decoded));
-        assert!(decrypt_chunked_internal("pw", &tampered).is_err());
+        assert!(decrypt_chunked_internal(&pwd, &tampered).is_err());
     }
 
     #[test]
@@ -1211,14 +1236,15 @@ mod tests {
         let mut payload = vec![0u8; PBKDF2_SALT_LEN];
         payload.extend_from_slice(&0u32.to_le_bytes());
         let enc = format!("ENC3:{}", general_purpose::STANDARD.encode(&payload));
-        let err = decrypt_chunked_internal("pw", &enc).unwrap_err();
+        let err = decrypt_chunked_internal(&random_test_pwd(), &enc).unwrap_err();
         assert!(err.contains("分块数量非法"));
     }
 
     #[test]
     fn test_enc3_rejects_non_enc3_input() {
-        assert!(decrypt_chunked_internal("pw", "ENC2:abcd").is_err());
-        assert!(decrypt_chunked_internal("pw", "plain").is_err());
+        let pwd = random_test_pwd();
+        assert!(decrypt_chunked_internal(&pwd, "ENC2:abcd").is_err());
+        assert!(decrypt_chunked_internal(&pwd, "plain").is_err());
     }
 
     // ============ Tauri 命令包装层（带 spawn_blocking，需 async runtime）============
@@ -1252,21 +1278,21 @@ mod tests {
     #[test]
     fn test_command_encrypt_decrypt_roundtrip() {
         let plain = "你好 SpiritPal ✦";
+        let pwd = random_test_pwd();
         let ct =
-            tauri::async_runtime::block_on(encrypt_data(plain.to_string(), "pw-123".to_string()))
-                .unwrap();
+            tauri::async_runtime::block_on(encrypt_data(plain.to_string(), pwd.clone())).unwrap();
         assert!(
             ct.starts_with("ENC2:"),
             "实际前缀: {}",
             &ct[..8.min(ct.len())]
         );
 
-        let pt =
-            tauri::async_runtime::block_on(decrypt_data(ct.clone(), "pw-123".to_string())).unwrap();
+        let pt = tauri::async_runtime::block_on(decrypt_data(ct.clone(), pwd.clone())).unwrap();
         assert_eq!(pt, plain);
 
         // 错误密码 → Err（不能静默返回空串）
-        let e = tauri::async_runtime::block_on(decrypt_data(ct, "wrong".to_string())).unwrap_err();
+        let wrong = random_test_pwd();
+        let e = tauri::async_runtime::block_on(decrypt_data(ct, wrong)).unwrap_err();
         assert!(!e.is_empty());
     }
 
@@ -1274,17 +1300,16 @@ mod tests {
     fn test_command_chunked_roundtrip_multiblock() {
         // 跨块（>1MB）验证 ENC3 分块路径的命令包装层
         let plain = "喵".repeat(400_000);
-        let ct =
-            tauri::async_runtime::block_on(encrypt_data_chunked(plain.clone(), "pw".to_string()))
-                .unwrap();
+        let pwd = random_test_pwd();
+        let ct = tauri::async_runtime::block_on(encrypt_data_chunked(plain.clone(), pwd.clone()))
+            .unwrap();
         assert!(
             ct.starts_with("ENC3:"),
             "实际前缀: {}",
             &ct[..8.min(ct.len())]
         );
 
-        let pt =
-            tauri::async_runtime::block_on(decrypt_data_chunked(ct, "pw".to_string())).unwrap();
+        let pt = tauri::async_runtime::block_on(decrypt_data_chunked(ct, pwd)).unwrap();
         assert_eq!(pt, plain);
     }
 
@@ -1308,15 +1333,9 @@ mod tests {
         )
     }
 
-    /// 测试用假密码。**故意运行时拼接**：CodeQL 的 "Hard-coded cryptographic value"
-    /// 规则会把 `const PWD = "..."` 判成 critical 告警（测试代码无密可泄，属误报），
-    /// 拆开后常量传无法求值，规则不再命中。
+    /// 测试用假密码：统一转调 `random_test_pwd()`（运行时随机生成，不再内置字面量）。
     fn test_pwd() -> String {
-        let mut s = String::with_capacity(14);
-        s.push_str("right");
-        s.push('-');
-        s.push_str("password");
-        s
+        random_test_pwd()
     }
 
     #[test]
@@ -1335,7 +1354,7 @@ mod tests {
         .is_err());
 
         // ③ 结构完整但密码不对（用**别的**密码加密）→ 认证解密失败，不能返回明文
-        let forged = enc1_body("another-password", b"secret");
+        let forged = enc1_body(&random_test_pwd(), b"secret");
         let e = tauri::async_runtime::block_on(decrypt_data(forged, test_pwd())).unwrap_err();
         assert!(!e.contains("secret"), "错误信息不应泄漏明文: {e}");
 
@@ -1346,18 +1365,22 @@ mod tests {
         assert!(!e.is_empty());
 
         // ⑤ 解密成功但结果不是合法 UTF-8 → 必须 Err，不能把二进制塞进 String
-        let bin = enc1_body(&test_pwd(), &[0xFF, 0xFE, 0xFD]);
+        //    （加密与解密必须用**同一个**随机口令，否则测不到"解密成功后 UTF-8 校验"这条分支）
+        let same = random_test_pwd();
+        let bin = enc1_body(&same, &[0xFF, 0xFE, 0xFD]);
         assert!(
-            tauri::async_runtime::block_on(decrypt_data(bin, test_pwd())).is_err(),
+            tauri::async_runtime::block_on(decrypt_data(bin, same)).is_err(),
             "非 UTF-8 明文应被拒绝"
         );
     }
 
     #[test]
     fn test_decrypt_chunked_internal_rejects_truncated_blobs() {
+        let pwd = random_test_pwd();
+
         // ① 头都不够（salt + count 需要 36 字节）
         let short = format!("ENC3:{}", general_purpose::STANDARD.encode([0u8; 10]));
-        assert!(decrypt_chunked_internal("pw", &short)
+        assert!(decrypt_chunked_internal(&pwd, &short)
             .unwrap_err()
             .contains("长度不足"));
 
@@ -1365,7 +1388,7 @@ mod tests {
         let mut blob = [0u8; 32].to_vec();
         blob.extend_from_slice(&1u32.to_le_bytes());
         let no_chunk = format!("ENC3:{}", general_purpose::STANDARD.encode(&blob));
-        assert!(decrypt_chunked_internal("pw", &no_chunk)
+        assert!(decrypt_chunked_internal(&pwd, &no_chunk)
             .unwrap_err()
             .contains("不完整"));
 
@@ -1373,7 +1396,7 @@ mod tests {
         let mut blob = [0u8; 32].to_vec();
         blob.extend_from_slice(&0u32.to_le_bytes());
         let zero = format!("ENC3:{}", general_purpose::STANDARD.encode(&blob));
-        assert!(decrypt_chunked_internal("pw", &zero)
+        assert!(decrypt_chunked_internal(&pwd, &zero)
             .unwrap_err()
             .contains("数量非法"));
 
@@ -1381,7 +1404,7 @@ mod tests {
         let mut blob = [0u8; 32].to_vec();
         blob.extend_from_slice(&u32::MAX.to_le_bytes());
         let huge = format!("ENC3:{}", general_purpose::STANDARD.encode(&blob));
-        assert!(decrypt_chunked_internal("pw", &huge)
+        assert!(decrypt_chunked_internal(&pwd, &huge)
             .unwrap_err()
             .contains("数量非法"));
     }
