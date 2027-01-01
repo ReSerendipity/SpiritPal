@@ -46,7 +46,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Install Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'pnpm'
@@ -93,7 +93,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -187,7 +187,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4 (SHA pin 2026-11-06)
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -416,7 +416,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Install Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -517,7 +517,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Install Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -580,7 +580,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Install Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -777,7 +777,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -816,7 +816,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -853,7 +853,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
@@ -895,7 +895,7 @@ jobs:
         # 避免 action version 输入与 packageManager 双源冲突（ERR_PNPM_BAD_PM_VERSION）。
 
       - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v4 (SHA pin 2026-11-06)
         with:
           node-version: 22
           cache: 'pnpm'
