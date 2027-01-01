@@ -36,6 +36,13 @@ cargo_vulns=0（2026-12-14 由 4 收紧；沿革 1 → 7（#132 接受）→ 4�
   基线取 0 即「升级后的真实读数」，不是放宽阈值：0 是本指标的下界，此后任何一条
   新通告都会让门禁变红。
 
+  2027-01-01 复核（CI run 52787077041 / 2026-12-30 报 cargo_vulns 0 -> 2）：
+  RustSec DB 2027-01-01 实测同锁文件已变 3 条——RUSTSEC-2026-0740 / RUSTSEC-2026-0752
+  （zbus 5.19.1 → 5.19.3，连带 zbus_macros 5.19.1 → 5.19.3）与 RUSTSEC-2026-0741
+  （zvariant 5.15.1 → 5.15.3，连带 zvariant_utils 4.2.0 → 4.2.2）；只动 Cargo.lock，
+  升级后 `cargo audit` vulnerabilities=0，`cargo check --locked --all-targets` rc=0；
+  本脚本本地模拟（升级后报告 rc=0 PASS / 升级前报告 rc=1，0 -> 3）。
+
 基线入库后，**新增**任何高危漏洞都会让 CI 变红。
 
 用法
