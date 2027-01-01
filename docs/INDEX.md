@@ -1,7 +1,7 @@
 # 文档索引（docs/INDEX）
 
-> 最后核对：2026-11-28　｜　维护：文档整理工单 WO-DOC-B01
-> 本文件是 `docs/` 全量 tracked Markdown 的机器可读索引（43 篇：顶层 21 + `adr/` 5 + `project/` 2 + `execution/` 15）。
+> 最后核对：2026-12-05　｜　维护：文档整理工单 WO-DOC-B01
+> 本文件是 `docs/` 全量 tracked Markdown 的机器可读索引（44 篇：顶层 21 + `adr/` 5 + `project/` 2 + `execution/` 16；按 `git ls-files` 实测）。
 > [`README.md`](README.md) 保留为人类阅读入口（分组导读 + 资产清单 + 关联工程件）；两处冲突时以本文件为准。
 > 治理规范见根 [`README.md`](../README.md) 引用的 ReSerendipity/.github/governance。
 
@@ -19,12 +19,12 @@
 |---|---|---|---|
 | [`README.md`](../README.md) | 面向用户的项目说明：角色互动桌宠的能力、截图与安装 | 现行 | 2026-11-10 |
 | [`ARCHITECTURE.md`](../ARCHITECTURE.md) | 架构说明（随目录结构同步，§12.5） | 现行 | 2026-11-10 |
-| [`AGENTS.md`](../AGENTS.md) | 编码代理在本仓的执行契约 | 现行 | 2026-11-10 |
+| `AGENTS.md` | 编码代理在本仓的执行契约 | 本地文档，未随仓库发布 | 2026-12-05 |
 | [`CHANGELOG.md`](../CHANGELOG.md) | 版本变更记录 | 现行 | 2026-11-10 |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | 贡献指南（分支 / 提交 / DCO） | 现行 | 2026-11-10 |
 | [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | 行为准则 | 现行 | 2026-11-10 |
-| [`FIX_LOG.md`](../FIX_LOG.md) | 缺陷修复流水（按编号记录根因与验证） | 现行 | 2026-11-10 |
-| [`LOCAL_RULES.md`](../LOCAL_RULES.md) | 本机环境相关的本地约定 | 现行 | 2026-11-10 |
+| `FIX_LOG.md` | 缺陷修复流水（按编号记录根因与验证） | 本地文档，未随仓库发布 | 2026-12-05 |
+| `LOCAL_RULES.md` | 本机环境相关的本地约定 | 本地文档，未随仓库发布 | 2026-12-05 |
 | [`.github/SECURITY.md`](../.github/SECURITY.md) | 安全漏洞披露渠道（GitHub 策略入口） | 现行 | 2026-11-10 |
 | [`docs/README.md`](README.md) | docs 入口索引：分组导航、资产清单与关联工程件 | 现行 | 2026-11-10 |
 
@@ -111,7 +111,7 @@
 | [`tests/`](../tests/) | E2E 测试说明（1 篇） | 现行 | 2026-11-10 |
 | [`src-tauri/`](../src-tauri/) | Rust 侧说明（5 篇，随代码维护，不在文档改动范围） | 现行 | 2026-11-29 |
 | [`local/`](../local/) | 本地文档层：`agents/GOTCHAS.md` 与 `agents/REVISION_LOG.md` 已纳入版本控制，其余 `agents/**` 不随仓库发布 | 现行 | 2026-11-29 |
-| [`references/`](../references/) | 第三方参考资料（123 篇），随上游，本仓不维护 | 历史 | 2026-11-10 |
+| `references/` | 第三方参考资料，本仓不维护；本地目录，未随仓库发布，不再登记易漂移篇数 | 本地文档/资料，未随仓库发布 | 2026-12-05 |
 | [`_archive/`](../_archive/) | 归档 3 篇（`执行记录/2026-11/` 的 P0-1 review 包与视觉回归结果等） | 历史 | 2026-11-10 |
 | `.qoder/`、`.trae/`、`.workbuddy/`、`.pytest_cache/` | 本地工具资产与缓存（合计 9 篇），不入库发布 | 历史 | 2026-11-10 |
 
