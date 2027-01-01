@@ -63,7 +63,7 @@ jobs:
       - name: Upload coverage to Codecov
         # 双矩阵（Node 20/22）仅由 Node 22 上传一次，避免同 flag 互相覆盖
         if: always() && matrix.node-version == '22'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7 (SHA pin 2026-11-06)
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7 (SHA pin 2026-11-06)
         with:
           files: ./coverage/lcov.info
           flags: frontend
@@ -396,7 +396,7 @@ jobs:
 
       - name: Upload Rust coverage to Codecov
         if: always()
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7 (SHA pin 2026-11-06)
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7 (SHA pin 2026-11-06)
         with:
           files: ./src-tauri/coverage/lcov.info
           flags: rust
@@ -464,7 +464,7 @@ jobs:
       - name: Run osv-scanner
         # 扫描结果以报告形式落盘供人工审阅，退出码不作为门禁（security_gate.py 设计）
         continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@a345acffa64b0eaede81a3d9aae6141214d9c8fc # v2.6.0 (SHA pin 2026-11-06)
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.6.0 (SHA pin 2026-11-06)
         with:
           scan-args: |-
             --recursive
