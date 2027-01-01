@@ -1,7 +1,7 @@
 // cssUrl 单测 — 回归 2026-09-13「切换宠物后角色不可见」根因
 // 无引号 CSS url-token 含空白会被 CSSOM 判非法并整条丢弃，故所有拼进 CSS 的资源路径必须经 cssUrl
 import { describe, it, expect } from 'vitest'
-import { cssUrl } from '../render/cssUrl'
+import { assetUrl, cssUrl } from '../render/cssUrl'
 
 describe('cssUrl', () => {
   it('should quote and percent-encode paths containing spaces', () => {
@@ -47,5 +47,31 @@ describe('cssUrl', () => {
     const el = document.createElement('div')
     el.style.backgroundImage = cssUrl('/pets/shimeji/Gengar Shimeji.png')
     expect(el.style.backgroundImage).toContain('Gengar%20Shimeji.png')
+  })
+})
+
+// assetUrl 单测 — <img src> 等 URL 属性的百分号编码净化（CodeQL js/xss-through-dom #217）
+describe('assetUrl', () => {
+  it('should percent-encode spaces and non-ASCII characters', () => {
+    expect(assetUrl('/pets/shimeji/Hu Tao.png')).toBe('/pets/shimeji/Hu%20Tao.png')
+    expect(assetUrl('/pets/多罗/a.png')).toBe('/pets/%E5%A4%9A%E7%BD%97/a.png')
+  })
+
+  it('should keep already percent-encoded paths without double-encoding', () => {
+    expect(assetUrl('/pets/shimeji/The%20Chosen%20One.png')).toBe('/pets/shimeji/The%20Chosen%20One.png')
+  })
+
+  it('should encode metacharacters so they cannot break out of the URL context', () => {
+    const out = assetUrl('/pets/a"b<c>d e.png')
+    expect(out).toBe('/pets/a%22b%3Cc%3Ed%20e.png')
+    expect(out).not.toMatch(/["<>\s]/)
+  })
+
+  it('should encode a literal percent sign that is not an escape sequence', () => {
+    expect(assetUrl('/pets/100%.png')).toBe('/pets/100%25.png')
+  })
+
+  it('should keep plain paths intact', () => {
+    expect(assetUrl('/pets/doro/spritesheet.webp')).toBe('/pets/doro/spritesheet.webp')
   })
 })

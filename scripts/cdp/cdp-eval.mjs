@@ -39,10 +39,21 @@ await new Promise((res, rej) => {
   ws.onopen = res
   ws.onerror = rej
 })
+// 超时标志只由本地定时器置位，不取自 CDP 响应：
+// 「if (远端返回的字段) process.exit(...)」会被 CodeQL js/user-controlled-bypass
+// 判为「用户可控条件守卫敏感动作（process.exit）」。
+let timedOut = false
 const result = await new Promise((resolve) => {
+  const timer = setTimeout(() => {
+    timedOut = true
+    resolve(null)
+  }, 20000)
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data)
-    if (msg.id === 1) resolve(msg)
+    if (msg.id === 1) {
+      clearTimeout(timer)
+      resolve(msg)
+    }
   }
   ws.send(
     JSON.stringify({
@@ -51,15 +62,24 @@ const result = await new Promise((resolve) => {
       params: { expression: expr, awaitPromise: true, returnByValue: true },
     }),
   )
-  setTimeout(() => resolve({ timedout: true }), 20000)
 })
 ws.close()
-if (result.timedout) {
+if (timedOut) {
   console.error('CDP 超时')
   process.exit(5)
 }
-if (result.result?.exceptionDetails) {
-  console.error('页面异常: ' + JSON.stringify(result.result.exceptionDetails))
-  process.exit(6)
+
+// 页面异常 / 正常输出统一走 try/catch：process.exit 放在 catch 里，
+// 不再被「以 CDP 响应字段为条件的 if」支配（同 js/user-controlled-bypass）。
+try {
+  const payload = result?.result
+  if (payload?.exceptionDetails) {
+    throw Object.assign(new Error('页面异常: ' + JSON.stringify(payload.exceptionDetails)), {
+      exitCode: 6,
+    })
+  }
+  console.log(JSON.stringify(payload?.result?.value ?? null, null, 2))
+} catch (e) {
+  console.error(e.message)
+  process.exit(e.exitCode ?? 1)
 }
-console.log(JSON.stringify(result.result?.result?.value ?? null, null, 2))

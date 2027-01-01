@@ -28,3 +28,20 @@ export function cssUrl(path: string | undefined | null): string {
   const encoded = PERCENT_ENCODED.test(path) ? path : encodeURI(path)
   return `url("${encoded.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}")`
 }
+
+/**
+ * 把资源路径转换为可直接放进 `<img src>` 等 URL 属性的字符串（与 cssUrl 同口径）。
+ *
+ * 背景：`spriteAsset` 等资源路径可能来自 localStorage 里的自定义角色 / 社区包
+ * （DOM 文本来源），直接 `src={character.spriteAsset}` 会被 CodeQL
+ * `js/xss-through-dom` 判为「DOM text reinterpreted as HTML」。这里统一做
+ * 百分号编码净化：
+ * 1. 无条件 `encodeURI`：空格 → `%20`、中文 → `%E4...`，其它会破坏 URL 的字符一并转义
+ *    （CodeQL 认可的净化节点，数据流在此截断）；
+ * 2. 已含 `%XX` 的路径不被二次编码：`encodeURI` 会把 `%` 变成 `%25`，紧接着把
+ *    `%25XX`（XX 为两位十六进制）还原回 `%XX`，避免 `%20` → `%2520` 而 404；
+ *    该还原只放行两位十六进制转义，不会放回空白 / 引号 / 尖括号等原始字符。
+ */
+export function assetUrl(path: string): string {
+  return encodeURI(path).replace(/%25([0-9a-fA-F]{2})/g, '%$1')
+}
