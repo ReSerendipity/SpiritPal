@@ -31,10 +31,12 @@ import {
   RefreshCw,
   X,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { ExpressionSelector } from '@/components/pet/ExpressionSelector'
 import { ActionButton, ActionRow } from '@/components/petPanelParts'
 import { getAllCharacters } from '@/lib/data/characters'
 import type { InventoryItem } from '@/lib/data/types'
+import { FOCUS_REMINDER_INTERVALS } from '@/lib/nurture/focusReminders'
 import { getFoodsForCharacter } from '@/lib/nurture/items'
 import { ACTIONS_PANEL_W, type StatusCardMode } from '@/lib/system/petWindowSizing'
 
@@ -62,6 +64,8 @@ export interface PetActionListProps {
   onBathe: () => void
   onDialogue: () => void
   onStartPomodoro: (minutes: number) => void
+  focusReminderIntervalMinutes: number
+  onSetFocusReminderInterval: (minutes: number) => void
   onScreenshot: () => void
   onLook: () => void
   onSilence: () => void
@@ -98,6 +102,8 @@ export function PetActionList({
   onBathe,
   onDialogue,
   onStartPomodoro,
+  focusReminderIntervalMinutes,
+  onSetFocusReminderInterval,
   onScreenshot,
   onLook,
   onSilence,
@@ -114,6 +120,7 @@ export function PetActionList({
   onOpenAppearanceSettings,
   onOpenChat,
 }: PetActionListProps) {
+  const { t } = useTranslation()
   const foods = getFoodsForCharacter(currentCharacterId)
   const characters = getAllCharacters()
 
@@ -163,6 +170,19 @@ export function PetActionList({
         {[15, 25, 45, 60].map((m) => (
           <ActionRow key={m} onClick={() => onStartPomodoro(m)}>
             <span className="text-[10px]">{m} 分钟</span>
+          </ActionRow>
+        ))}
+        <div className="px-2 pb-1 pt-2 text-[10px] text-ink-muted">{t('pomodoro.reminderTitle')}</div>
+        {FOCUS_REMINDER_INTERVALS.map((minutes) => (
+          <ActionRow
+            key={minutes}
+            onClick={() => onSetFocusReminderInterval(minutes)}
+            highlight={focusReminderIntervalMinutes === minutes}
+          >
+            <span className="text-[10px]">
+              {minutes === 0 ? t('pomodoro.reminderOff') : t('pomodoro.reminderEvery', { minutes })}
+            </span>
+            {focusReminderIntervalMinutes === minutes && <Check size={11} className="ml-auto" />}
           </ActionRow>
         ))}
       </ActionButton>

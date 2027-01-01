@@ -225,6 +225,20 @@ fn validate_mod_structure(actual_mod_dir: &Path) -> (bool, bool, bool) {
     )
 }
 
+fn validate_mod_id(mod_id: &str) -> Result<(), String> {
+    let path = Path::new(mod_id);
+    let mut components = path.components();
+    let valid = !mod_id.is_empty()
+        && !mod_id.contains(['/', '\\', ':'])
+        && matches!(components.next(), Some(std::path::Component::Normal(_)))
+        && components.next().is_none();
+    if valid {
+        Ok(())
+    } else {
+        Err("模组 ID 只能包含单个普通目录名，不能包含路径分隔符或盘符".to_string())
+    }
+}
+
 // ============ Tauri 命令 ============
 
 /// 导入 .petmod 压缩包
@@ -725,6 +739,7 @@ pub async fn install_petmod(
                     .filter(|id| !id.is_empty());
                 manifest_id.unwrap_or_else(|| derive_mod_name_from_path(&package_path))
             };
+            validate_mod_id(&mod_name)?;
 
             let mod_dir = Path::new(&target_dir).join(&mod_name);
             if mod_dir.exists() && overwrite != Some(true) {
@@ -819,6 +834,28 @@ pub async fn uninstall_mod(app: tauri::AppHandle, mod_dir: String) -> Result<(),
 mod tests {
     use super::*;
     use std::io::Write;
+
+    #[test]
+    fn test_validate_mod_id_accepts_single_normal_component() {
+        assert!(validate_mod_id("demo").is_ok());
+        assert!(validate_mod_id("猫咪模组").is_ok());
+    }
+
+    #[test]
+    fn test_validate_mod_id_rejects_paths() {
+        for id in [
+            "",
+            ".",
+            "..",
+            "../victim",
+            "nested/mod",
+            r"nested\mod",
+            "/tmp/mod",
+            r"C:\mod",
+        ] {
+            assert!(validate_mod_id(id).is_err(), "应拒绝非法模组 ID: {id}");
+        }
+    }
 
     // ============ A-15: 排除规则与打包 ============
 
