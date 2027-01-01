@@ -44,6 +44,11 @@ updates:
     open-pull-requests-limit: 5
     labels: [dependencies]
     groups:
+      # github/codeql-action 的 init / analyze 必须同版本（混版会让 CodeQL 直接报
+      # "All steps ... must use the same version"，#200 的 analyze 单升 v4 失败即此因）。
+      # 单独成组（不设 update-types，含 major）保证 CodeQL 各步永远一起升降。
+      codeql-action:
+        patterns: ["github/codeql-action*"]
       minor-and-patch:
         applies-to: version-updates
         update-types: [minor, patch]
