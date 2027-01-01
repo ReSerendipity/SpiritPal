@@ -5,6 +5,9 @@ allowBuilds:
   geckodriver: true
   protobufjs: true
   sharp: true
+minimumReleaseAgeExclude:
+  - '@isaacs/nonrecursive-glob-match@1.1.15'
+  - minimatch@11.0.33
 overrides:
   gh-pages: ">=5.0.0"
   protobufjs: ">=7.5.5"
@@ -54,3 +57,13 @@ overrides:
   # `pnpm update brace-expansion --lockfile-only` 就地解新，净差异只有这三条版本线。
   # 一条全局 `brace-expansion: ">=1.1.21"` 反而会按"任意 major 取最高"把 1.x/2.x 消费者
   # 一起顶到 5.x（minimatch@3 直接用错 API），所以这里只需要锁文件、不需要底座。
+  # 依赖漏洞修复（2027-01-01 A5 整改）：glob 10.5.0（eslint → file-entry-cache → flat-cache →
+  # rimraf 5.0.5 链）命中 GHSA-ph72-6qx5-m2gq（medium，<=15.0.4）与 GHSA-w4g8-mp59-hhc3
+  # （low，<15.0.14）；rimraf 5 声明 glob ^10.3.7，修复版 15.0.14 只能靠 override 抬。
+  # glob 15 要求 node 20 || >=22（CI Node 22 满足），自带 minimatch ^11.0.26。
+  glob: ">=15.0.14"
+  # 2027-01-01 A5：minimatch 命中 GHSA-c859-jr93-m5j4（medium，<=11.0.7）、GHSA-g3hv-75wg-m249
+  # （medium，<11.0.1）与 GHSA-cf2h-pxjq-68xw（high，11.0.0–11.0.6）；首修版 11.0.8 / 11.0.1 / 11.0.7。
+  # 3.x 消费者（eslint / @eslint/* / eslint-plugin-import / multimatch，声明 ^3.x）不在公告范围，
+  # 不能动（minimatch@3 是可直接调用的函数，v10+ 改为对象导出）；只把 >=10 的消费者钉到 11.0.33。
+  "minimatch@>=10": "11.0.33"
