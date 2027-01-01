@@ -148,7 +148,7 @@ jobs:
             --title "SpiritPal v$VERSION" --draft --notes "$BODY"
 
       - name: Build and release Tauri app
-        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0 (SHA pin 2026-11-06)
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v0 (SHA pin 2026-11-06)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
