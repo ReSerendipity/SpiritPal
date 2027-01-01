@@ -1,7 +1,7 @@
 name: Release
 
 # ## 两档触发（2026-10-29，v0.2.3 发版复盘）
-# 1. **push tags v\*（完整发布链）**：构建三平台产物 → draft → 资产校验 → SHA256SUMS → updates.json 生成校验 → 转公开 → 开 updates.json 同步 PR。
+# 1. **push tags v\*（完整发布链）**：构建两平台（Windows/Linux）产物 → draft → 资产校验 → SHA256SUMS → updates.json 生成校验 → 转公开 → 开 updates.json 同步 PR。
 # 2. **workflow_dispatch（收尾档 tail-only）**：以 `--ref main -f tag=<已存在的 tag>` 派发，**跳过两个构建 job**，只跑
 #    `publish-updates`——用于完整链跑到「构建/上传」都成功、仅收尾步骤失败的场景（v0.2.3 实测：
 #    ruleset `governance-baseline` 要求 main 必须走 PR 且 bot 不在 bypass 名单，直推 updates.json 被 GH013 拒）。
@@ -53,7 +53,7 @@ jobs:
       # 版本由 package.json 的 packageManager 字段统一驱动（pnpm@11.26.0），
       # 不能再传 version 输入，否则双源冲突 ERR_PNPM_BAD_PM_VERSION（与 ci.yml 同口径）。
       - name: Install pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4 (SHA pin 2026-11-06)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4 (SHA pin 2026-11-06)
 
       - name: Install Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
@@ -62,7 +62,7 @@ jobs:
           cache: 'pnpm'
 
       # 发布触发闸：本仓在用的协议检查点标签（v29-p1-1 … v29-p1-12 / v29-wb-start）与本 workflow 的
-      # `on.push.tags: 'v*'` 共用同一命名空间，过去任何一枚检查点标签进入远端标签区就会跑完整三平台
+      # `on.push.tags: 'v*'` 共用同一命名空间，过去任何一枚检查点标签进入远端标签区就会跑完整两平台
       # 发布，并按 package.json 的 version 创建/公开一个与实际发版无关的 release。
       # 仓内已有同口径校验 .github/workflows/verify-release-version.yml，但它是独立 workflow，
       # 跨 workflow 无法 needs 阻断 release（只能并行变红），故发布链自身必须在任何创建动作前判一次。
@@ -148,7 +148,7 @@ jobs:
             --title "SpiritPal v$VERSION" --draft --notes "$BODY"
 
       - name: Build and release Tauri app
-        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0 (SHA pin 2026-11-06)
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v0 (SHA pin 2026-11-06)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -210,7 +210,7 @@ jobs:
 
       # 同 release job：版本由 package.json 的 packageManager 驱动，不传 version 输入。
       - name: Install pnpm
-        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4 (SHA pin 2026-11-06)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4 (SHA pin 2026-11-06)
 
       - name: Install Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (SHA pin 2026-11-06)
@@ -292,7 +292,7 @@ jobs:
           echo "✓ 签名文件校验通过"
 
       # §10.1 完整性要求：Release 资产须附 SHA256SUMS.txt（2026-10-20 修复 PR 补链，
-      # 与 §10.6 已收敛 4 仓同口径）。此时 tauri-action 已把三平台产物全部上传进 draft Release，
+      # 与 §10.6 已收敛 4 仓同口径）。此时 tauri-action 已把两平台产物全部上传进 draft Release，
       # 从 Release 下载全部资产生成校验清单并挂回，供下载侧核对防传输损坏。
       - name: Generate SHA256SUMS.txt and attach to release
         env:

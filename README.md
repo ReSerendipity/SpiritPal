@@ -29,7 +29,7 @@ SpiritPal 是一只住在你桌面的 AI 伙伴，基于 Tauri v2 的原生应�
 
 - **多 Provider LLM 聊天**：OpenAI / Anthropic Claude / Google Gemini / DeepSeek / 千问 / 智谱 GLM / Kimi / 豆包 / Ollama（本地）/ 自定义端点，API Key 存入系统 Keychain。
 - **本地记忆召回**：`@xenova/transformers` 本地 embedding 检索，记忆以 AES-256-GCM 加密落盘，数据不离开本机。
-- **专注与番茄钟**：系统托盘或聊天内唤起，25 分钟番茄钟，配合轻量提醒。
+- **专注与番茄钟**：从系统托盘或宠物动作菜单（移动端为专注页）启动，15/25/45/60 分钟番茄钟；专注模式减少主动打扰，提醒节奏可关闭或设为每 5/10/15 分钟，桌面气泡与系统通知均可配置。
 - **全局快捷键与单实例**：`Ctrl+Shift+P` 切换宠物显隐；二次启动唤出窗口但不抢焦点。
 - **MCP 桥**：内置 `spiritpal-mcp` sidecar（`mcp_bridge.rs`），可供外部 MCP 客户端调用 SpiritPal 能力。
 - **桌面原生能力**：系统托盘、崩溃自启（`crash_*.log`，60 秒窗口连续崩溃 ≤3 次后停止）、Tauri 增量更新、开机自启。
@@ -89,9 +89,9 @@ Live2D 为可选项：应用**不随包分发** Live2D Cubism Core（专有软�
 ### 使用示例
 
 - **配置第一个 Provider**：启动后从托盘打开「设置」→ 选择 Provider → 粘贴 API Key（Key 写入系统 Keychain，不写入仓库）。
-- **专注 25 分钟**：托盘 →「番茄钟」开始；宠物会在适当时候给出轻提醒。
+- **专注与番茄钟**：托盘或动作菜单选择 15/25/45/60 分钟；提醒节奏可设为关闭或每 5/10/15 分钟，通知总开关仍生效。
 - **唤起宠物**：任意窗口按 `Ctrl+Shift+P`；再次按下隐藏。
-- **导入自定义角色**：将 `.petmod`（zip）通过「设置 → 数据」导入，或直接放入 `character-packs/`。
+- **导入自定义角色**：将 `.petmod`（zip）通过「设置 → 模组 → 导入」导入；如需直接放入，请放应用数据目录下的 `mods/`（路径以「设置 → 模组」页显示为准），不要放仓库源目录 `character-packs/`。
 - **接 MCP 客户端**：在「MCP 设置」中启用 `spiritpal-mcp` sidecar，外部 MCP 客户端即可调用。
 
 ### 常见问题（FAQ）
@@ -134,7 +134,7 @@ SpiritPal is an AI companion that lives on your desktop — a native Tauri v2 ap
 
 - **Multi-provider LLM chat**: OpenAI / Anthropic Claude / Google Gemini / DeepSeek / Qwen / Zhipu GLM / Kimi / Doubao / Ollama (local) / custom endpoints. API keys go to the OS keychain.
 - **Local memory recall**: `@xenova/transformers` runs embeddings on-device; memories are encrypted at rest with AES-256-GCM and never leave your machine.
-- **Focus & Pomodoro**: start from the tray or inside chat; 25-minute sessions with gentle nudges.
+- **Focus & Pomodoro**: start from the tray or the pet action menu (mobile: Focus page); choose 15/25/45/60 minutes, turn reminders off or set a 5/10/15-minute rhythm, and keep the global notification switch in control.
 - **Global shortcut & single instance**: `Ctrl+Shift+P` toggles the pet window; a second launch brings it forward without stealing focus.
 - **MCP bridge**: built-in `spiritpal-mcp` sidecar (`mcp_bridge.rs`) lets external MCP clients call SpiritPal capabilities.
 - **Native desktop features**: system tray, crash auto-restart (`crash_*.log`, stops after ≤3 crashes in 60 s), Tauri updater, auto-start on login.
@@ -194,9 +194,9 @@ Live2D is optional: the app **does not bundle** the Live2D Cubism Core (propriet
 ### Usage recipes
 
 - **Configure your first provider**: open *Settings* from the tray → pick a provider → paste your API key (stored in the OS keychain, never committed).
-- **Focus for 25 minutes**: tray → *Pomodoro* to start; the pet nudges you gently when appropriate.
+- **Focus for 15–60 minutes**: choose a duration from the tray or action menu; set reminders to off or every 5/10/15 minutes. The global notification switch still applies.
 - **Summon the pet**: press `Ctrl+Shift+P` from any window; press again to hide.
-- **Import a custom character**: import a `.petmod` (zip) via *Settings → Data*, or drop it into `character-packs/`.
+- **Import a custom character**: import a `.petmod` (zip) via *Settings → Mods → Import*, or drop it into the app-data `mods/` directory (path shown on the Mods page); do not use the repo source dir `character-packs/`.
 - **Connect an MCP client**: enable the `spiritpal-mcp` sidecar in *MCP Settings*; external MCP clients can then call into it.
 
 ### FAQ

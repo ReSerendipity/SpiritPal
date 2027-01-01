@@ -1092,7 +1092,7 @@ mod tests {
     fn test_execute_rejects_removed_shell_builtins() {
         // D-3：shell 内置 / 任意文件读命令必须被拒绝（不落入可执行路径）
         for cmd in [
-            "type C:\\Users\\doro\\secrets.txt",
+            "type C:\\Users\\demo\\secrets.txt",
             "dir C:\\Windows\\System32",
             "cat /etc/shadow",
             "echo x",

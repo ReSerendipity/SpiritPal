@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   autoStart: false,
   startMinimized: false,
   notifications: true,
+  focusReminderIntervalMinutes: 10,
   language: 'zh',
   petForm: 'window',
   currentCharacterId: getDefaultCharacter().id,

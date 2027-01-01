@@ -40,6 +40,12 @@ overrides:
   # <7 消费者钉 6.29.1，8.x 一概不进（两类消费者的 major 区间不同，故意分两条而不是一条全局 pin）。
   "undici@<7": "6.29.1"
   "undici@>=7 <8": "7.30.1"
+  # 依赖漏洞修复（2026-12-14 人工#5）：cross-spawn 7.0.6 命中 1 critical + 2 high
+  # （GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f，首修 7.1.0 / 7.1.1）。
+  # 消费者均为 7.x：@modelcontextprotocol/sdk（生产链）与 eslint 系（开发链）。
+  # 值写 ">=7.1.1 <8" 而不是 ">=7.1.1"：后者会按"任意 major 取最高"把消费者顶到 8.0.0
+  # （engines 要求 node>=22.13，且属跨大版），与本仓 7.x 消费面不符。
+  cross-spawn: ">=7.1.1 <8"
   # 依赖漏洞修复（2026-10-02 人工#4，GHSA-qhr7-859c-m2p7 / GHSA-6j4f-fj2g-mc7p high、
   # GHSA-q2hr-2g5m-vwhr moderate）：brace-expansion 通配符展开可被构造出指数级内存/耗时。
   # **此处刻意不加 override**：锁里三份 brace-expansion（1.1.18 / 2.1.4 / 5.0.9）的父包
