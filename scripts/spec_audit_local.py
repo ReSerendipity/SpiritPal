@@ -85,6 +85,11 @@ SKIP_DIR_NAMES = {
 # Declared-absent references: path -> why a governance doc may still name it.
 KNOWN_ABSENT = {
     "docs/official_spec.md": "AGENTS.md 0 names it as optional and absent in this repo",
+    # 契约 v2「禁止入库」清单逐个点名这两个已退役目录（docs/agents/ 于 2026-10-21 迁入 local/agents/）。
+    # 2027-01-01 A2 整改把 AGENTS.md §2 内联契约恢复为与 governance/templates/agent-contract.md 逐字
+    # 一致（重新加回反引号），它们属「声明的缺席路径」而非事实声明，显式登记豁免。
+    "docs/_devarchive": "contract v2 forbidden-path list names this retired directory",
+    "docs/agents": "contract v2 forbidden-path list names this retired directory (moved to local/agents/)",
 }
 
 
