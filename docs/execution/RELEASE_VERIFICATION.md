@@ -88,6 +88,7 @@ curl -sI https://raw.githubusercontent.com/ReSerendipity/SpiritPal/main/updates.
 > 2026-09-10 用户指示：模型必须 N 卡。冷启动/内存/FPS 性能门禁依赖 N 卡 GPU 与交互桌面，
 > GitHub CI runner 无 GPU（此前 Windows cold-start exit 1 / Ubuntu FPS exit 2 即此根因），
 > 故 CI 仅保留无需 GPU 的门禁（包大小 + 基线回归只读，release.yml `Package Size & Baseline Gate` job）；
+> `ci.yml` 的 `perf-baseline` 仅保留为 `workflow_dispatch` 手动 job，结果不阻断发布；
 > 以下 GPU 相关项改为**发布者本地 N 卡机器**人工执行并记录。
 > **2026-09-11 已在本机完成首次实测**（NVIDIA RTX 5070 12GB，驱动 610.88，release 产物 spiritpal-app.exe），结果见下表。
 
