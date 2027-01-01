@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: coverage-report-node-${{ matrix.node-version }}
           path: coverage/
@@ -127,7 +127,7 @@ jobs:
 
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: playwright-report
           path: playwright-report/
@@ -135,7 +135,7 @@ jobs:
 
       - name: Upload test videos (on failure)
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: playwright-videos
           path: test-results/screenshots/video/*.webm
@@ -270,7 +270,7 @@ jobs:
 
       - name: Upload performance results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: perf-baseline-results
           path: |
@@ -281,7 +281,7 @@ jobs:
 
       - name: Upload benchmark report summary
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: benchmark-report-summary
           path: perf/benchmark-report.md
@@ -385,7 +385,7 @@ jobs:
         # 精确的「哪一行未覆盖」只能从 CI 取回来看。Codecov 上传因缺 token 一直是失败的
         # （fail_ci_if_error: false），别指望它，artifacts 才是可靠来源。
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: rust-coverage-report
           path: |
@@ -473,7 +473,7 @@ jobs:
 
       - name: Upload osv-scanner report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: osv-scanner-report
           path: |
@@ -547,7 +547,7 @@ jobs:
 
       - name: Upload performance stress results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: perf-stress-results
           path: perf/results/
@@ -687,7 +687,7 @@ jobs:
         run: node scripts/obfuscate-and-sri.mjs --verify
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: spiritpal-build-${{ matrix.platform }}
           # 修 #95 引入的回归：那笔把 root 当成了 path 的解析基准。run 36113821570 实测
@@ -748,7 +748,7 @@ jobs:
 
       - name: Upload clippy log
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: clippy-log
           path: src-tauri/clippy.log
@@ -792,7 +792,7 @@ jobs:
 
       - name: Upload mutation report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: stryker-report
           path: reports/mutation/
@@ -829,7 +829,7 @@ jobs:
 
       - name: Upload flaky report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: flaky-report
           path: perf/results/flaky-report.json
@@ -866,7 +866,7 @@ jobs:
 
       - name: Upload memory recall results
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: memory-recall-results
           path: perf/results/
@@ -946,7 +946,7 @@ jobs:
 
       - name: Upload tauri-driver report
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4 (SHA pin 2026-11-06)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4 (SHA pin 2026-11-06)
         with:
           name: tauri-driver-report
           path: playwright-report/
