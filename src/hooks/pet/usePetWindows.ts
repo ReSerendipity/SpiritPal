@@ -17,6 +17,8 @@ import type { PetState } from '@/lib/data/types'
 import { togglePetForm } from '@/lib/nurture/petForm'
 import { animationIdToPetState, type AnimationId } from '@/lib/render/animationConfig'
 import { ensureAppWindow } from '@/lib/system/appWindows'
+import { disableFocusMode, enableFocusMode, isFocusModeActive } from '@/lib/system/focusMode'
+import { t } from '@/lib/system/i18n'
 import { tauriInvokeNoRetry } from '@/lib/system/tauriInvoker'
 import { useSettingsStore } from '@/stores/settingsStore'
 
@@ -108,17 +110,22 @@ export function usePetWindows(options: UsePetWindowsOptions): UsePetWindowsRetur
     const unsubPomodoro = listen<number>('start-pomodoro-from-tray', (event) => {
       const minutes = event.payload ?? 25
       setPomodoro({ duration: minutes * 60, startedAt: Date.now() })
-      showBubble(`开始专注 ${minutes} 分钟！加油～`)
+      void enableFocusMode()
+      showBubble(t('pomodoro.started', { minutes }))
     })
     unlisteners.push(() => {
       void unsubPomodoro.then((fn) => fn())
     })
 
-    const unsubFocus = listen<boolean>('toggle-focus-mode', (event) => {
-      if (event.payload) {
-        setPetState('sit')
-        showBubble('专注模式启动！一起加油～')
+    const unsubFocus = listen<boolean>('toggle-focus-mode', () => {
+      if (isFocusModeActive()) {
+        void disableFocusMode()
+        showBubble(t('pomodoro.focusDisabled'))
+        return
       }
+      setPetState('sit')
+      void enableFocusMode()
+      showBubble(t('pomodoro.focusEnabled'))
     })
     unlisteners.push(() => {
       void unsubFocus.then((fn) => fn())
