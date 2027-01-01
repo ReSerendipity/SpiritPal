@@ -48,7 +48,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (SHA pin 2026-11-06)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4 (SHA pin 2026-11-06)
 
       # 版本由 package.json 的 packageManager 字段统一驱动（pnpm@11.26.0），
       # 不能再传 version 输入，否则双源冲突 ERR_PNPM_BAD_PM_VERSION（与 ci.yml 同口径）。
@@ -206,7 +206,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (SHA pin 2026-11-06)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4 (SHA pin 2026-11-06)
 
       # 同 release job：版本由 package.json 的 packageManager 驱动，不传 version 输入。
       - name: Install pnpm
@@ -263,7 +263,7 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (SHA pin 2026-11-06)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4 (SHA pin 2026-11-06)
         with:
           fetch-depth: 0
 
