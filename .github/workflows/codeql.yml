@@ -46,13 +46,13 @@ jobs:
         uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable (SHA pin 2026-11-06)
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4 (SHA pin 2026-11-06)
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4 (SHA pin 2026-11-06)
         with:
           languages: ${{ matrix.language }}
           # 使用 security-and-quality 查询套件，包含安全 + 代码质量
           queries: security-and-quality
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4 (SHA pin 2026-11-06)
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4 (SHA pin 2026-11-06)
         with:
           category: '/language:${{ matrix.language }}'
