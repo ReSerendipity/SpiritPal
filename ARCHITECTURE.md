@@ -5,6 +5,8 @@
 
 ## 1. 定位
 
+SpiritPal（桌边友）是面向个人用户的跨平台 AI 桌面宠物应用：多 Provider LLM 聊天、专注 / 番茄钟与本地加密记忆召回，Android 端另有端侧 LLM（MNN）与端侧图像（Qwen-Image）。桌面壳与 Rust 命令层在 `src-tauri/`，React 前端在 `src/`，Android 工程在 `src-tauri/gen/android/`。不属于云端服务与模型分发仓：端侧模型 / 引擎在构建期 fetch、不入库；发布签名私钥不落仓。
+
 ## 2. 组件与依赖方向
 
 ```text
