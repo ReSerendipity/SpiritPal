@@ -4,7 +4,7 @@
 
 1. 读根 `README.md`；有 `ARCHITECTURE.md` 时一并读，先弄清组件边界再改代码。
 2. 提交必须带 DCO 签名：`git commit -s`，身份用 noreply 邮箱。
-3. 跑本仓 `README.md` 里列出的测试 / 检查命令；失败不隐藏、不静默跳过。
+3. 跑本仓测试 / 检查命令（见根 `AGENTS.md` §4 常用命令与验证）；失败不隐藏、不静默跳过。
 4. 不提交密钥、token、连接串、本机绝对路径与构建产物。
 
 ## Pull Request

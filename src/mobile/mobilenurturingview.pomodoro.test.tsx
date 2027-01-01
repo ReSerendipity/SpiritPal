@@ -1,9 +1,11 @@
 // MobileNurturingView 番茄钟 UI 测试（审计工单 P1-6）
+import { sendNotification } from '@tauri-apps/plugin-notification'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { __resetPomodoroManagerForTest, getPomodoroManager } from '@/lib/nurture/pomodoroManager'
 import { MobileNurturingView } from '@/mobile/MobileNurturingView'
 import { usePetStore } from '@/stores/petStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 
 // 与既有 smoke 测试一致：商店/背包依赖角色与物品数据，mock 成固定值
 vi.mock('@/lib/nurture/items', () => ({
@@ -29,7 +31,9 @@ function openFocusTab(): void {
 describe('MobileNurturingView 番茄钟（P1-6）', () => {
   beforeEach(() => {
     vi.useFakeTimers()
+    vi.clearAllMocks()
     localStorage.clear()
+    useSettingsStore.setState({ notifications: true, focusReminderIntervalMinutes: 10 })
     __resetPomodoroManagerForTest()
     usePetStore.setState({ currentCharacterId: 'doro', sharedCoins: 100 })
     usePetStore.getState().initCharacter('doro')
@@ -49,6 +53,34 @@ describe('MobileNurturingView 番茄钟（P1-6）', () => {
     expect(screen.getByTestId('pomodoro-card')).toBeInTheDocument()
     expect(screen.getByTestId('pomodoro-duration-15')).toBeInTheDocument()
     expect(screen.getByTestId('pomodoro-start')).toBeInTheDocument()
+  })
+
+  it('专注页可切换并持久化提醒节奏', () => {
+    render(<MobileNurturingView />)
+    openFocusTab()
+
+    click(screen.getByTestId('focus-reminder-5'))
+    expect(useSettingsStore.getState().focusReminderIntervalMinutes).toBe(5)
+    expect(screen.getByTestId('focus-reminder-5').className).toContain('bg-tangerine')
+  })
+
+  it('到达提醒节点发送系统通知，同一节点不重复', async () => {
+    render(<MobileNurturingView />)
+    openFocusTab()
+    click(screen.getByTestId('focus-reminder-5'))
+    click(screen.getByTestId('pomodoro-start'))
+
+    await act(async () => {
+      vi.advanceTimersByTime(5 * 60_000)
+      await Promise.resolve()
+    })
+    expect(sendNotification).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      vi.advanceTimersByTime(1000)
+      await Promise.resolve()
+    })
+    expect(sendNotification).toHaveBeenCalledTimes(1)
   })
 
   it('开始后倒计时推进，暂停期间不推进，继续后接着走', () => {

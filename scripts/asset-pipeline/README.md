@@ -33,7 +33,7 @@ python psd_to_pet.py character.psd -o ./my-pet --mode layers
 | 层 | 位置 | 作用 |
 |---|---|---|
 | 素材生产端 | `chroma_key.py` | 产出自带 alpha 的透明 webm（VP9 alpha） |
-| 运行时兜底 | `src/lib/chromaKey.ts` + `SpriteRenderer.tsx` | Windows WebView2 丢 VP9 alpha 时自动检测并 canvas 色度键抠像 |
+| 运行时兜底 | `src/lib/render/chromaKey.ts` + `SpriteRenderer.tsx` | Windows WebView2 丢 VP9 alpha 时自动检测并 canvas 色度键抠像 |
 | 角色配置 | `CharacterProfile.chromaKey` | `true` 强制 / `false` 禁用 / `auto` 自动检测（默认） |
 
 两条链路叠加：素材带 alpha 时浏览器直接播放；alpha 丢失时运行时兜底，保证任何平台都不黑底。
